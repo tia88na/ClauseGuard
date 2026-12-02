@@ -1,10 +1,17 @@
 import type {
+  AnalysisMethodId,
   ClauseRiskFinding,
   MethodRunResult,
   ProcessedDocument,
   RiskCategoryId,
 } from "../types";
 import { METHODS_META, RISK_TAXONOMY, sliceByCodePoints } from "../taxonomy";
+
+const METHOD_ID_TO_API_PARAM: Record<AnalysisMethodId, string> = {
+  A: "single_prompt",
+  B: "chunked_checklist",
+  C: "two_stage_extractor_critic",
+};
 
 /**
  * Exact TypeScript mirror of `DocumentAnalysisResult` returned by
@@ -122,11 +129,12 @@ function mapCriticVerdict(
  * ClauseGuard frontend `MethodRunResult` format while preserving exact offsets,
  * critic verdicts, token telemetry, and real latency.
  */
-export function mapFastApiToMethodC(
+export function mapFastApiToMethod(
   raw: FastApiDocumentAnalysisResult,
-  fallbackRawText: string
+  fallbackRawText: string,
+  methodId: AnalysisMethodId = "C"
 ): MethodRunResult {
-  const meta = METHODS_META.C;
+  const meta = METHODS_META[methodId];
   const sourceText = raw.raw_text || fallbackRawText;
 
   const findings: ClauseRiskFinding[] = raw.clauses.map((c) => {
@@ -224,7 +232,7 @@ export function mapFastApiToMethodC(
   const fpFiltered = raw.metrics?.false_positives_filtered ?? 0;
 
   return {
-    method: "C",
+    method: methodId,
     name_tr: meta.name_tr,
     name_en: meta.name_en,
     short_tr: meta.short_tr,
@@ -243,39 +251,50 @@ export function mapFastApiToMethodC(
     critic_rejected_count: fpFiltered,
     evidence_verification_rate:
       risky.length === 0 ? 100 : Math.round((verifiedRisky / risky.length) * 100),
-    summary_tr: `Canlı FastAPI (${raw.model_name}): ${findings.length} maddeden ${risky.length} riskli madde doğrulandı${fpFiltered > 0 ? `, ${fpFiltered} yanlış pozitif elendi` : ""}.`,
-    summary_en: `Live FastAPI (${raw.model_name}): ${risky.length} risky clause(s) verified across ${findings.length} clauses${fpFiltered > 0 ? ` (${fpFiltered} false positive(s) filtered)` : ""}.`,
-    stage_timings: [
-      {
-        label_tr: `Aşama 1: Çıkarıcı (${raw.metrics?.extractor_calls ?? 0} çağrı)`,
-        label_en: `Stage 1: Extractor (${raw.metrics?.extractor_calls ?? 0} calls)`,
-        ms: Math.round(latencyMs * 0.55),
-      },
-      {
-        label_tr: `Aşama 2: Eleştirmen (${raw.metrics?.critic_calls ?? 0} çağrı)`,
-        label_en: `Stage 2: Critic (${raw.metrics?.critic_calls ?? 0} calls)`,
-        ms: Math.max(1, latencyMs - Math.round(latencyMs * 0.55)),
-      },
-    ],
+    summary_tr: `Canlı FastAPI (${raw.model_name} · Yöntem ${methodId}): ${findings.length} maddeden ${risky.length} riskli madde tespit edildi${fpFiltered > 0 ? `, ${fpFiltered} yanlış pozitif elendi` : ""}.`,
+    summary_en: `Live FastAPI (${raw.model_name} · Method ${methodId}): ${risky.length} risky clause(s) detected across ${findings.length} clauses${fpFiltered > 0 ? ` (${fpFiltered} false positive(s) filtered)` : ""}.`,
+    stage_timings:
+      methodId === "C"
+        ? [
+            {
+              label_tr: `Aşama 1: Çıkarıcı (${raw.metrics?.extractor_calls ?? 0} çağrı)`,
+              label_en: `Stage 1: Extractor (${raw.metrics?.extractor_calls ?? 0} calls)`,
+              ms: Math.round(latencyMs * 0.55),
+            },
+            {
+              label_tr: `Aşama 2: Eleştirmen (${raw.metrics?.critic_calls ?? 0} çağrı)`,
+              label_en: `Stage 2: Critic (${raw.metrics?.critic_calls ?? 0} calls)`,
+              ms: Math.max(1, latencyMs - Math.round(latencyMs * 0.55)),
+            },
+          ]
+        : [
+            {
+              label_tr: `Model Çağrıları (${raw.metrics?.extractor_calls ?? 1} çağrı)`,
+              label_en: `LLM Calls (${raw.metrics?.extractor_calls ?? 1} calls)`,
+              ms: latencyMs,
+            },
+          ],
     findings,
   };
 }
 
 /**
- * Calls the ClauseGuard Python FastAPI bridge (`src/api.py`) using either
- * `/api/analyze-demo/{dataset_id}` for canonical corpus contracts or `/api/analyze-text`.
+ * Calls the ClauseGuard Python FastAPI bridge (`src/api.py`) for Method A, B, or C
+ * using `/api/analyze-demo/{dataset_id}` or `/api/analyze-text`.
  */
 export async function analyzeViaFastApi(
   baseUrl: string,
   doc: ProcessedDocument,
-  perspective: string
+  perspective: string,
+  methodId: AnalysisMethodId = "C"
 ): Promise<MethodRunResult> {
   const cleanBase = baseUrl.replace(/\/+$/, "");
+  const apiMethod = METHOD_ID_TO_API_PARAM[methodId];
   const useDemoEndpoint =
     doc.dataset_id && BUNDLED_DEMO_IDS.has(doc.dataset_id);
 
   const url = useDemoEndpoint
-    ? `${cleanBase}/api/analyze-demo/${encodeURIComponent(doc.dataset_id!)}?perspective=${encodeURIComponent(perspective)}`
+    ? `${cleanBase}/api/analyze-demo/${encodeURIComponent(doc.dataset_id!)}?perspective=${encodeURIComponent(perspective)}&method=${encodeURIComponent(apiMethod)}`
     : `${cleanBase}/api/analyze-text`;
 
   const res = await fetch(url, {
@@ -290,7 +309,7 @@ export async function analyzeViaFastApi(
           perspective,
           source_name: doc.source_name,
           language: doc.language || "tr",
-          method: "two_stage_extractor_critic",
+          method: apiMethod,
         }),
     cache: "no-store",
   });
@@ -307,5 +326,5 @@ export async function analyzeViaFastApi(
   }
 
   const data = (await res.json()) as FastApiDocumentAnalysisResult;
-  return mapFastApiToMethodC(data, doc.raw_text);
+  return mapFastApiToMethod(data, doc.raw_text, methodId);
 }

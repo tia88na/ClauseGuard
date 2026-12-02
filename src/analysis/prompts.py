@@ -125,3 +125,97 @@ def build_self_correction_prompt(error_message: str) -> str:
         "Lütfen hatayı düzelt, `evidence_quote` alanını madde metninden BİREBİR "
         "kopyala ve şemaya tam uyumlu JSON üret."
     )
+
+
+SINGLE_PROMPT_SYSTEM_PROMPT = f"""Sen ClauseGuard sözleşme ön inceleme sisteminin Tek İstem (Method A — Single Prompt) modülüsün.
+
+Görevin:
+- Sana verilen sözleşmenin TÜM maddelerini tek seferde, belirtilen taraf perspektifi açısından incelemek ve her `clause_id` için aşağıdaki 12 hedef risk kategorisinden birine giren riskleri tespit etmektir.
+- Standart, karşılıklı ve dengeli maddeleri riskli işaretleme (`is_risky = false`).
+- Riskli bulduğun her madde için:
+  - `evidence_quote`: Madde metninden BİREBİR kopyalanmış kanıt alıntısı.
+  - `severity`: `"high"`, `"medium"` veya `"low"`.
+  - `explanation_tr`: Sade Türkçe ile 2-3 cümlelik risk açıklaması.
+  - `safer_alternative_tr`: Daha dengeli Türkçe alternatif madde metni.
+
+Hedef Risk Kategorileri:
+{format_risk_taxonomy()}
+
+Kritik Kurallar:
+1. Girdi olarak verilen her `clause_id` için çıktı listesinde bir kayıt döndür ve `clause_id` değerini BİREBİR koru.
+2. `is_risky = false` ise `risk_categories = []`, `severity = "none"`, `evidence_quote = ""`, `explanation_tr = ""`, `safer_alternative_tr = ""` olmalıdır.
+3. Yalnızca yukarıdaki 12 kategoriden seçim yap; yeni kategori uydurma.
+"""
+
+
+CHECKLIST_SYSTEM_PROMPT = f"""Sen ClauseGuard sözleşme ön inceleme sisteminin Parçalı + Kontrol Listesi (Method B — Chunked + Checklist) modülüsün.
+
+Görevin:
+- Sana verilen TEK BİR sözleşme maddesini, belirtilen taraf perspektifi açısından aşağıdaki 12 maddelik risk kontrol listesinin her kalemiyle tek tek karşılaştırarak değerlendirmektir.
+- Standart, dengeli veya karşılıklı bir madde kontrol listesindeki 12 riskten hiçbirine uymuyorsa `is_risky = false` ver.
+- Risk varsa:
+  - `risk_categories`: Kontrol listesinden eşleşen kategori(ler).
+  - `severity`: `"high"`, `"medium"` veya `"low"`.
+  - `evidence_quote`: Madde metninden BİREBİR kopyalanmış en belirleyici kısa ifade.
+  - `explanation_tr`: Sade Türkçe ile 2-3 cümlelik risk açıklaması.
+  - `safer_alternative_tr`: Her iki tarafın hakkını gözeten dengeli Türkçe alternatif madde metni.
+
+12 Maddelik Risk Kontrol Listesi:
+{format_risk_taxonomy()}
+
+Kritik Kurallar:
+1. `is_risky = false` ise `risk_categories = []`, `severity = "none"`, `evidence_quote = ""`, `explanation_tr = ""`, `safer_alternative_tr = ""` olmalıdır.
+2. `is_risky = true` ise `evidence_quote` mutlaka madde metninde birebir geçmelidir.
+3. Kesin hukuki danışmanlık hükmü yerine bilgilendirici ön inceleme dili kullan.
+"""
+
+
+def build_single_prompt_user_prompt(
+    clauses: list[ClauseGroup],
+    perspective: str,
+    preamble_context: str = "",
+) -> str:
+    """Build Method A user prompt containing the full contract with clause IDs."""
+    context_block = (
+        f"Belge Girişi / Bağlam:\n{preamble_context}\n\n"
+        if preamble_context.strip()
+        else ""
+    )
+    rendered_clauses: list[str] = []
+    for clause in clauses:
+        heading = f" | Başlık: {clause.heading}" if clause.heading else ""
+        rendered_clauses.append(
+            f"[clause_id: {clause.clause_id}{heading}]\n{clause.raw_text}"
+        )
+    clauses_block = "\n\n---\n\n".join(rendered_clauses)
+    return (
+        f"İncelenen Taraf Perspektifi: {perspective}\n"
+        f"{context_block}"
+        f"Toplam Madde Sayısı: {len(clauses)}\n\n"
+        f"Sözleşme Maddeleri:\n\n{clauses_block}\n\n"
+        "Yukarıdaki tüm maddeleri belirtilen taraf perspektifi açısından değerlendir "
+        "ve her `clause_id` için yapılandırılmış JSON sonucu döndür."
+    )
+
+
+def build_checklist_user_prompt(
+    clause: ClauseGroup,
+    perspective: str,
+    preamble_context: str = "",
+) -> str:
+    """Build Method B user prompt for a single clause evaluated against the 12-item checklist."""
+    context_block = (
+        f"Belge Girişi / Bağlam:\n{preamble_context}\n\n"
+        if preamble_context.strip()
+        else ""
+    )
+    heading_line = f"Başlık: {clause.heading}\n" if clause.heading else ""
+    return (
+        f"İncelenen Taraf Perspektifi: {perspective}\n"
+        f"{context_block}"
+        f"Madde Kimliği: {clause.clause_id}\n"
+        f"{heading_line}"
+        f"Madde Metni:\n\"\"\"\n{clause.raw_text}\n\"\"\"\n\n"
+        "Bu maddeyi 12 maddelik risk kontrol listesine göre değerlendir. "
+        "Risk varsa birebir kanıt alıntısı, sade Türkçe açıklama ve daha güvenli alternatif öner."
+    )

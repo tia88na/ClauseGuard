@@ -38,48 +38,59 @@ interface ExecutiveOverviewProps {
   onSelectMatter: (doc: ProcessedDocument) => void;
 }
 
-const LIVE_SPECIMENS = [
+const LIVE_SPECIMENS: Array<{
+  id: string;
+  file: string;
+  clause: string;
+  category: string;
+  offset: string;
+  status: "flagged" | "critic_cleared";
+  quote: string;
+  resolutionTitle: string;
+  resolution: string;
+  footer: string;
+}> = [
   {
-    id: "msa-art2",
-    file: "enterprise_saas_msa_en.txt",
-    clause: "Article 2 — Pricing & Fee Modifications",
-    category: "Unilateral Modification",
-    offset: "raw_text[341:594]",
+    id: "kira01-m3",
+    file: "kira_01.pdf",
+    clause: "Madde 3 — Kira Bedeli ve Artış (doc_e6e48622169b90d119df:c0004)",
+    category: "unilateral_change",
+    offset: "raw_text[446:567]",
     status: "flagged" as const,
     quote:
-      "Provider may unilaterally modify subscription fees, introduce surcharges, or restructure pricing tiers at any time at its sole discretion without prior notice, cap, or objective indexation.",
+      "Kiraya veren, kira bedelini herhangi bir gerekçe göstermeden istediği tarihte ve istediği oranda tek taraflı artırabilir.",
     resolutionTitle: "Safer Counter-Proposal",
     resolution:
-      "Any modification to pricing or material terms requires at least 30 days' prior written notice and mutual written agreement of both parties, capped at annual CPI.",
-    footer: "Stage 1 Flagged · Offset Grounded · Stage 2 Confirmed",
+      "Kira bedeli artışı yılda bir kez, yasal TÜFE on iki aylık ortalamasını aşmamak kaydıyla ve en az 30 gün önceden yazılı bildirimle yapılabilir.",
+    footer: "Repo Corpus: kira_01 · Perspective: kiracı · Offset Grounded",
   },
   {
-    id: "msa-art3",
-    file: "enterprise_saas_msa_en.txt",
-    clause: "Article 3 — Price Protection Carve-Out",
-    category: "False Positive Blocked",
-    offset: "raw_text[652:850]",
-    status: "critic_cleared" as const,
-    quote:
-      "Provider cannot unilaterally change contracted annual implementation milestones, and any fee adjustment for optional add-on modules requires mutual written consent of both parties.",
-    resolutionTitle: "Stage 2 Critic Intervention",
-    resolution:
-      "Methods A & B flagged on keyword 'unilaterally'. Method C Critic verified the explicit negation ('cannot unilaterally') and consent condition, clearing the clause.",
-    footer: "Stage 1 Candidate · Negation Verified · False Positive Eliminated",
-  },
-  {
-    id: "nda-sec2",
-    file: "enterprise_mutual_nda_en.txt",
-    clause: "Section 2 — Liquidated Penalties",
-    category: "Disproportionate Penalty",
-    offset: "raw_text[289:458]",
+    id: "kira01-m5",
+    file: "kira_01.pdf",
+    clause: "Madde 5 — Teminat / Depozito (doc_e6e48622169b90d119df:c0006)",
+    category: "unconditional_forfeiture",
+    offset: "raw_text[738:877]",
     status: "flagged" as const,
     quote:
-      "For even a minor administrative notice delay, Receiving Party shall pay $2,500,000 in liquidated damages per occurrence regardless of whether actual harm occurred, with no cap.",
+      "Kiracı sözleşme sonunda bütün yükümlülüklerini yerine getirmiş olsa bile verilen teminatın tamamı kiraya verene kalır; iade talep edilemez.",
     resolutionTitle: "Safer Counter-Proposal",
     resolution:
-      "Remedies for material breach shall be proportional to proven direct damages and capped at the total aggregate contract value, with a 10-day cure period.",
-    footer: "Stage 1 Flagged · Zero-Harm & Uncapped Confirmed · Redline Ready",
+      "Kiracının sözleşme kapsamındaki tüm borç ve teslim yükümlülüklerini eksiksiz yerine getirmesi halinde teminat bedeli tahliyeden itibaren 15 gün içinde iade edilir.",
+    footer: "Repo Corpus: kira_01 · Perspective: kiracı · Offset Grounded",
+  },
+  {
+    id: "kira01-m7",
+    file: "kira_01.pdf",
+    clause: "Madde 7 — Zarar Sorumluluğu (doc_e6e48622169b90d119df:c0008)",
+    category: "unlimited_liability",
+    offset: "raw_text[1040:1161]",
+    status: "flagged" as const,
+    quote:
+      "Kiracı, kendi kusuru bulunmasa bile binada ve çevrede oluşan her türlü zararı tutar sınırı olmaksızın ödemeyi kabul eder.",
+    resolutionTitle: "Safer Counter-Proposal",
+    resolution:
+      "Kiracı yalnızca kendi kusurundan kaynaklanan ve belgelenen doğrudan zararlardan sorumludur; sorumluluk tutarı yıllık kira bedeli ile sınırlıdır.",
+    footer: "Repo Corpus: kira_01 · Perspective: kiracı · Offset Grounded",
   },
 ];
 
@@ -132,8 +143,8 @@ export function ExecutiveOverview({
     },
     {
       label: t.overview.kpiIntegrity,
-      value: 17,
-      suffix: "/17",
+      value: 39,
+      suffix: "/39",
       sub: t.overview.kpiIntegritySub,
       icon: ShieldCheck,
       wellClass: "badge-warn",

@@ -29,7 +29,7 @@ party perspective, so the comparison isolates the method rather than the model.
 
 | | |
 |---|---|
-| Model | Gemini 3.8 Flash |
+| Model | Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) |
 | Provider | Google, commercial API |
 | Client | `google-genai` 3.6.1 |
 | Tier | Free tier, daily request cap |
@@ -42,58 +42,55 @@ the provider during analysis; label files are never placed in a prompt.
 
 | Component | State |
 |---|---|
-| Data layer (`data.py`, `src/data/`) | Implemented, 17 automated tests pass |
-| Datasets (`data/`) | Committed and ready to use |
-| Orchestration (`src/pipeline.py`) | Implemented |
-| Output schema (`src/schemas.py`) | Implemented |
-| Analysis methods (`src/analysis/`) | Not implemented yet |
-| Interface (`app/app.py`) | Not implemented yet |
-| Evaluation runner (`src/eval/`) | Not implemented yet |
+| Data layer (`data.py`, `src/data/`) | Implemented |
+| Datasets (`data/`) | Committed and ready to use (6 contracts / 48 clauses / 18 planted risks + 20 CUAD contexts) |
+| Orchestration & API (`src/pipeline.py`, `src/api.py`) | Implemented (FastAPI bridge exposing Methods A, B, C) |
+| Output schema (`src/schemas.py`, `src/analysis/schemas.py`) | Implemented |
+| Analysis methods (`src/analysis/`) | Implemented: Method A (`single_prompt.py`), Method B (`chunked_checklist.py`), Method C (`two_stage.py`) |
+| Interface (`frontend/`) | Implemented (Next.js 16 + TypeScript + Tailwind CSS v4) |
+| Evaluation runner (`src/eval/run_eval.py`) | Implemented (Precision/Recall/F1, paid-tier token cost & R7 ROI breakdown) |
+| Automated tests (`tests/`) | 39 automated tests passing (`pytest`) |
 
-No model quality, cost or user-value results have been measured yet.
+Live model quality and cost numbers are only produced when `src/eval/run_eval.py` is executed with a valid API key in `.env`.
 
 ## Setup
 
 ```bash
 git clone https://github.com/tia88na/ClauseGuard.git
 cd ClauseGuard
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env             # then add your own key to .env
+cp .env.example .env             # then add your own GOOGLE_API_KEY / GEMINI_API_KEY to .env
 ```
 
 Get a free key at https://aistudio.google.com and put it in `.env`:
 
 ```
 GOOGLE_API_KEY=your_key
-MODEL_NAME=gemini-3.8-flash
+MODEL_NAME=gemini-3.5-flash-lite
 ```
 
-## Run
+## Run (Single Command)
 
-The interface is not implemented yet. Once `app/app.py` exists, the application
-runs with a single command:
+Start both the FastAPI backend (`http://localhost:8000`) and the Next.js frontend (`http://localhost:3000`) with a single command (automatically installs `.venv` and `frontend/node_modules` on first run):
 
 ```bash
-streamlit run app/app.py
+# macOS / Linux
+./run.sh
+
+# Windows
+run.bat
 ```
 
-The data component works today and makes no model call:
+Run the full A/B/C offline evaluation benchmark across all 6 contracts (48 clauses, 18 planted risks) with R6 accuracy and R7 cost/ROI metrics:
 
 ```bash
-pip install -r requirements-data.txt
-python data.py process data/demo_contracts/kira_01.pdf --output work/kira_01.json --language tr
+PYTHONPATH=. .venv/bin/python -m src.eval.run_eval --output data/eval_results.json --markdown-out docs/eval_report.md
 ```
 
-The result contains nine chunks for that contract: one preamble and eight
-clauses, with character offsets and no risk predictions.
-
-Run the data tests:
+Run all automated tests:
 
 ```bash
 pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v
+PYTHONPATH=. .venv/bin/pytest -v
 ```
 
 ## Project Structure

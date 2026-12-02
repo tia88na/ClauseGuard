@@ -255,6 +255,116 @@ class CriticClauseOutput(BaseModel):
         return self
 
 
+class ChecklistClauseOutput(BaseModel):
+    """Method B (Chunked + Checklist) structured LLM output for a single clause."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    is_risky: bool = Field(
+        description="Whether this clause contains a risk matching the 12-item checklist."
+    )
+    risk_categories: list[RiskCategory] = Field(
+        default_factory=list,
+        description="Matching risk categories if is_risky is true; empty otherwise.",
+    )
+    severity: Severity = Field(
+        description="Risk severity: high, medium, low when risky; none when safe."
+    )
+    evidence_quote: str = Field(
+        default="",
+        description="Verbatim quote from the clause proving the risk.",
+    )
+    explanation_tr: str = Field(
+        default="",
+        description="Plain-Turkish explanation of why this clause is risky.",
+    )
+    safer_alternative_tr: str = Field(
+        default="",
+        description="Balanced, safer alternative clause wording in Turkish.",
+    )
+
+    @model_validator(mode="after")
+    def validate_consistency(self) -> ChecklistClauseOutput:
+        if self.is_risky:
+            if not self.risk_categories:
+                raise ValueError(
+                    "risk_categories must not be empty when is_risky is True."
+                )
+            if self.severity == Severity.NONE:
+                raise ValueError("severity cannot be 'none' when is_risky is True.")
+            if not self.evidence_quote.strip():
+                raise ValueError(
+                    "evidence_quote must be non-empty when is_risky is True."
+                )
+            if not self.explanation_tr.strip():
+                raise ValueError(
+                    "explanation_tr must be non-empty when is_risky is True."
+                )
+            if not self.safer_alternative_tr.strip():
+                raise ValueError(
+                    "safer_alternative_tr must be non-empty when is_risky is True."
+                )
+        else:
+            if self.risk_categories:
+                raise ValueError(
+                    "risk_categories must be empty when is_risky is False."
+                )
+            if self.severity != Severity.NONE:
+                raise ValueError("severity must be 'none' when is_risky is False.")
+        return self
+
+
+class SinglePromptClauseItem(BaseModel):
+    """One clause entry inside Method A (Single Prompt) document-level structured output."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    clause_id: str = Field(description="Exact clause_id from the input contract.")
+    is_risky: bool = Field(description="Whether this clause is risky.")
+    risk_categories: list[RiskCategory] = Field(default_factory=list)
+    severity: Severity = Field(default=Severity.NONE)
+    evidence_quote: str = Field(default="")
+    explanation_tr: str = Field(default="")
+    safer_alternative_tr: str = Field(default="")
+
+    @model_validator(mode="after")
+    def validate_consistency(self) -> SinglePromptClauseItem:
+        if self.is_risky:
+            if not self.risk_categories:
+                raise ValueError(
+                    f"clause '{self.clause_id}': risk_categories must not be empty when is_risky is True."
+                )
+            if self.severity == Severity.NONE:
+                raise ValueError(
+                    f"clause '{self.clause_id}': severity cannot be 'none' when is_risky is True."
+                )
+            if not self.evidence_quote.strip():
+                raise ValueError(
+                    f"clause '{self.clause_id}': evidence_quote must be non-empty when is_risky is True."
+                )
+        else:
+            if self.risk_categories:
+                raise ValueError(
+                    f"clause '{self.clause_id}': risk_categories must be empty when is_risky is False."
+                )
+            if self.severity != Severity.NONE:
+                raise ValueError(
+                    f"clause '{self.clause_id}': severity must be 'none' when is_risky is False."
+                )
+        return self
+
+
+class SinglePromptDocumentOutput(BaseModel):
+    """Method A (Single Prompt) structured output evaluating all clauses in one call."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    clauses: list[SinglePromptClauseItem] = Field(
+        default_factory=list,
+        description="Assessment for every clause in the contract keyed by clause_id.",
+    )
+
+
 class ClauseRiskResult(BaseModel):
     """Final per-clause analysis output aligned with docs/handoff.md and Next.js UI."""
 

@@ -54,7 +54,7 @@ interface ApiSettingsModalProps {
 }
 
 const GEMINI_MODELS = [
-  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
   "gemini-3.5-flash-lite",
   "gemini-2.5-flash",
 ];
@@ -195,7 +195,7 @@ export function ApiSettingsModal({
                     onClick={() => {
                       onEngineModeChange(m.id);
                       if (m.id === "gemini" && !modelName.startsWith("gemini")) {
-                        onModelNameChange("gemini-3.8-flash");
+                        onModelNameChange("gemini-3.5-flash-lite");
                       } else if (m.id === "openai" && !modelName.startsWith("gpt")) {
                         onModelNameChange("gpt-4o-mini");
                       }
