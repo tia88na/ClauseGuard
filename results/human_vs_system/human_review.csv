@@ -1,0 +1,17 @@
+reviewer,dataset_id,perspective,clause_number,clause_id,human_is_risky,gold_is_risky,correct
+Kübra Alkan,hizmet_02,hizmet sağlayıcı,1,doc_fa6785760a5c99ef62ec:c0002,False,False,True
+Kübra Alkan,hizmet_02,hizmet sağlayıcı,2,doc_fa6785760a5c99ef62ec:c0003,False,False,True
+Kübra Alkan,hizmet_02,hizmet sağlayıcı,3,doc_fa6785760a5c99ef62ec:c0004,True,True,True
+Kübra Alkan,hizmet_02,hizmet sağlayıcı,4,doc_fa6785760a5c99ef62ec:c0005,False,False,True
+Kübra Alkan,hizmet_02,hizmet sağlayıcı,5,doc_fa6785760a5c99ef62ec:c0006,True,True,True
+Kübra Alkan,hizmet_02,hizmet sağlayıcı,6,doc_fa6785760a5c99ef62ec:c0007,True,True,True
+Kübra Alkan,hizmet_02,hizmet sağlayıcı,7,doc_fa6785760a5c99ef62ec:c0008,False,False,True
+Kübra Alkan,hizmet_02,hizmet sağlayıcı,8,doc_fa6785760a5c99ef62ec:c0009,False,False,True
+Kübra Alkan,nda_02,bilgiyi alan,1,doc_2be3a208b306a04e35dd:c0002,False,False,True
+Kübra Alkan,nda_02,bilgiyi alan,2,doc_2be3a208b306a04e35dd:c0003,True,False,False
+Kübra Alkan,nda_02,bilgiyi alan,3,doc_2be3a208b306a04e35dd:c0004,True,True,True
+Kübra Alkan,nda_02,bilgiyi alan,4,doc_2be3a208b306a04e35dd:c0005,False,False,True
+Kübra Alkan,nda_02,bilgiyi alan,5,doc_2be3a208b306a04e35dd:c0006,False,False,True
+Kübra Alkan,nda_02,bilgiyi alan,6,doc_2be3a208b306a04e35dd:c0007,True,True,True
+Kübra Alkan,nda_02,bilgiyi alan,7,doc_2be3a208b306a04e35dd:c0008,True,True,True
+Kübra Alkan,nda_02,bilgiyi alan,8,doc_2be3a208b306a04e35dd:c0009,False,False,True

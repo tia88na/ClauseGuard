@@ -1,0 +1,2 @@
+method,contracts_ok,contracts_failed,precision,recall,f1,false_positive_rate,tp,fp,fn,tn,avg_latency_s,avg_prompt_tokens,avg_completion_tokens,avg_cost_usd,total_retries,pipeline_warnings,failed
+single_prompt,2,0,1.0,1.0,1.0,0.0,6,0,0,10,3.25,1428,959,0.002826,0,0,
