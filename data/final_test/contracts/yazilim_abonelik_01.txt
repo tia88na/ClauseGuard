@@ -1,0 +1,30 @@
+Yazılım Abonelik Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Taraflar
+Bu eğitim örneğinde Sağlayıcı I ile küçük işletme olan Abone J, örnek bir muhasebe yazılımı aboneliği için anlaşmıştır.
+
+Madde 2 - Hizmetin tanımı
+Sağlayıcı, aboneye çevrim içi muhasebe yazılımına erişim ve bulut depolama hizmeti sunar.
+
+Madde 3 - Ücretler
+Sağlayıcı, abonelik ücretlerini ve paket içeriklerini web sitesinde yayımlayarak dilediği zaman güncelleyebilir. Güncelleme yayım tarihinde yürürlüğe girer ve aboneye ayrıca bildirim yapılmaz.
+
+Madde 4 - Hizmet seviyesi
+Sağlayıcı aylık %99,5 erişilebilirlik taahhüt eder. Bu oranın altında kalınan aylarda abone, aylık ücretin %10'u oranında hizmet kredisi alır.
+
+Madde 5 - Sorumluluğun sınırı
+Sağlayıcının bu sözleşmeden doğan toplam sorumluluğu, son on iki ayda ödenen abonelik bedeli ile sınırlıdır. Kast ve ağır ihmal hâlleri bu sınırın dışındadır.
+
+Madde 6 - İptal ve ödenmiş ücretler
+Abonelik hangi sebeple sona ererse ersin, peşin ödenmiş kalan dönem ücreti iade edilmez. Abonenin verileri, dışa aktarma imkânı verilmeden sona erme tarihinde silinir.
+
+Madde 7 - Otomatik yenileme
+Abonelik yıllık olarak otomatik yenilenir. Abone, yenileme tarihinden en az otuz gün önce panelden iptal ederek yenilemeyi durdurabilir; sağlayıcı yenilemeden kırk beş gün önce e-posta ile hatırlatma gönderir.
+
+Madde 8 - Aboneliğin sonlandırılması
+Sağlayıcı aboneliği herhangi bir zamanda gerekçe göstermeden sonlandırabilir. Abone ise yıllık taahhüt süresi dolmadan aboneliği sonlandıramaz ve kalan aylar için ödemeye devam eder.
+
+Madde 9 - Uygulanacak hukuk
+Bu sözleşmeye Türk hukuku uygulanır.

@@ -1,0 +1,30 @@
+Araç Kiralama Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Taraflar
+Bu eğitim örneğinde Kiralama Şirketi E ile Kiracı F, örnek bir otomobilin kısa süreli kiralanması için anlaşmıştır.
+
+Madde 2 - Araç ve teslim
+Araç, kilometre ve yakıt durumu teslim formuna yazılarak teslim edilir. Teslim formu iki tarafça imzalanır.
+
+Madde 3 - Kiralama bedeli
+Günlük kiralama bedeli sözleşme ekinde belirtilmiştir ve kiralama başlangıcında ödenir.
+
+Madde 4 - Lastik ve cam hasarları
+Lastik ve cam hasarlarında kiracı, kendi kusuru varsa onarım bedelini fatura karşılığında öder. Bu bedel her durumda 5.000 TL'yi aşamaz.
+
+Madde 5 - Diğer hasarlar
+Kiracı, kiralama süresi içinde araçta meydana gelen her türlü hasar, değer kaybı ve aracın çalışamadığı günlerin kazanç kaybından, hasarın sebebi ve kusur durumu araştırılmaksızın, tutar sınırı olmaksızın sorumludur.
+
+Madde 6 - Gecikmeli iade
+Araç kararlaştırılan saatten 15 dakika sonra iade edilirse, gecikmenin süresine bakılmaksızın üç günlük kira bedeli tutarında ceza ödenir. Bu ceza için bir üst sınır uygulanmaz.
+
+Madde 7 - Trafik cezaları
+Kiralama süresinde araçla işlenen trafik cezaları, ceza tutanağının kiracıya iletilmesi şartıyla kiracı tarafından ödenir. Kiralama süresi dışındaki cezalar kiralama şirketine aittir.
+
+Madde 8 - Erken iade
+Kiracı aracı erken iade ederse kullanılmayan günlerin bedeli, bir günlük bedel düşüldükten sonra yedi gün içinde iade edilir.
+
+Madde 9 - Konum ve kişisel veriler
+Kiralama şirketi, araçtaki takip cihazı ve kiracının araca bağladığı telefon üzerinden konum, rehber ve mesaj verilerine kiralama süresince ve sonrasında süresiz olarak erişebilir.
