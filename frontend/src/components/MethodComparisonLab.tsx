@@ -128,12 +128,17 @@ export function MethodComparisonLab({
           <span
             className={cn(
               "rounded-xl px-3.5 py-1.5 text-xs font-semibold",
-              analysis.mode === "live_llm" ? "badge-safe" : "badge-brand"
+              analysis.mode === "live_llm" ||
+                analysis.mode === "external_backend"
+                ? "badge-safe"
+                : "badge-brand"
             )}
           >
-            {analysis.mode === "live_llm"
-              ? `Live LLM · ${analysis.model_name}`
-              : `Simulation · ${analysis.model_name}`}
+            {analysis.mode === "external_backend"
+              ? `FastAPI Live · ${analysis.model_name}`
+              : analysis.mode === "live_llm"
+                ? `Live LLM · ${analysis.model_name}`
+                : `Simulation · ${analysis.model_name}`}
           </span>
         </div>
       </div>

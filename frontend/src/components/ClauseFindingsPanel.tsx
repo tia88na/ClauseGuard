@@ -285,10 +285,17 @@ export function ClauseFindingsPanel({
             <span
               className={cn(
                 "inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                methodRun.mode === "live_llm" ? "badge-safe" : "badge-brand"
+                methodRun.mode === "live_llm" ||
+                  methodRun.mode === "external_backend"
+                  ? "badge-safe"
+                  : "badge-brand"
               )}
             >
-              {methodRun.mode === "live_llm" ? "Live LLM" : "Simulation"}
+              {methodRun.mode === "external_backend"
+                ? "FastAPI Live"
+                : methodRun.mode === "live_llm"
+                  ? "Live LLM"
+                  : "Simulation"}
             </span>
             <p className="text-xs leading-snug text-[var(--text-secondary)]">
               {locale === "en" ? methodRun.summary_en : methodRun.summary_tr}

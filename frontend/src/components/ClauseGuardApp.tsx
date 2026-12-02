@@ -37,12 +37,22 @@ import { ClauseFindingsPanel } from "./ClauseFindingsPanel";
 import { MethodComparisonLab } from "./MethodComparisonLab";
 import { DatasetCuadExplorer } from "./DatasetCuadExplorer";
 import { DocumentIntakeModal } from "./DocumentIntakeModal";
-import { ApiSettingsModal, CommandPalette } from "./SettingsAndPalette";
+import {
+  ApiSettingsModal,
+  CommandPalette,
+  type EngineMode,
+} from "./SettingsAndPalette";
 
 export interface InitialAppData {
   referenceDocuments: ProcessedDocument[];
   initialAnalysis: AnalysisResponse;
-  hasServerKey: boolean;
+  runtime: {
+    defaultModel: string;
+    fastApiUrl: string;
+    fastApiReachable: boolean;
+    hasGoogleKey: boolean;
+    hasOpenAiKey: boolean;
+  };
   dataset: {
     demo_manifest: {
       documents: number;
@@ -113,9 +123,14 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
+  const [engineMode, setEngineMode] = useState<EngineMode>("auto");
   const [apiKey, setApiKey] = useState("");
-  const [modelName, setModelName] = useState("gpt-4o-mini");
-  const [forceDemo, setForceDemo] = useState(!initial.hasServerKey);
+  const [modelName, setModelName] = useState(
+    initial.runtime.defaultModel || "gemini-3.8-flash"
+  );
+  const [fastApiUrl, setFastApiUrl] = useState(
+    initial.runtime.fastApiUrl || "http://127.0.0.1:8000"
+  );
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -154,17 +169,26 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
         const headers: Record<string, string> = {
           "Content-Type": "application/json",
         };
-        if (apiKey.trim() && !forceDemo) {
-          headers["x-openai-api-key"] = apiKey.trim();
+        if (apiKey.trim() && engineMode !== "simulation") {
+          headers["x-llm-api-key"] = apiKey.trim();
         }
+        const provider =
+          engineMode === "openai"
+            ? "openai"
+            : engineMode === "gemini"
+              ? "gemini"
+              : undefined;
         const res = await fetch("/api/analyze", {
           method: "POST",
           headers,
           body: JSON.stringify({
             document: docToAnalyze,
             perspective: party,
+            engine: engineMode,
+            provider,
             model_name: modelName,
-            force_demo: forceDemo,
+            fastapi_url: fastApiUrl,
+            force_demo: engineMode === "simulation",
           }),
         });
         const data = (await res.json()) as {
@@ -197,7 +221,7 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
         setIsAnalyzing(false);
       }
     },
-    [apiKey, forceDemo, modelName, activeMethod]
+    [apiKey, engineMode, modelName, fastApiUrl, activeMethod]
   );
 
   const handleSelectMatter = useCallback(
@@ -235,7 +259,16 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
   const activeMatterMeta = activeDocument.dataset_id
     ? DEMO_MATTER_LABELS[activeDocument.dataset_id]
     : undefined;
-  const isLive = analysis.mode === "live_llm";
+  const isLive =
+    analysis.mode === "live_llm" || analysis.mode === "external_backend";
+  const engineStatusLabel =
+    analysis.mode === "external_backend"
+      ? "FastAPI Live"
+      : analysis.mode === "live_llm"
+        ? "Live LLM"
+        : initial.runtime.fastApiReachable
+          ? "FastAPI Ready"
+          : "Simulation";
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] hero-atmosphere">
@@ -319,12 +352,14 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
               onClick={() => setSettingsOpen(true)}
               className={cn(
                 "hidden sm:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer",
-                isLive ? "badge-safe" : "badge-neutral hover:border-[var(--border-strong)]"
+                isLive || initial.runtime.fastApiReachable
+                  ? "badge-safe"
+                  : "badge-neutral hover:border-[var(--border-strong)]"
               )}
-              title="Inference Engine & API"
+              title="Inference Engine & FastAPI Settings"
             >
               <Zap className="h-3.5 w-3.5" />
-              <span>{isLive ? "Live API" : "Simulation"}</span>
+              <span>{engineStatusLabel}</span>
               <Settings2 className="h-3 w-3 opacity-70" />
             </button>
 
@@ -615,13 +650,17 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         locale={locale}
+        engineMode={engineMode}
+        onEngineModeChange={setEngineMode}
         apiKey={apiKey}
         onApiKeyChange={setApiKey}
         modelName={modelName}
         onModelNameChange={setModelName}
-        forceDemo={forceDemo}
-        onForceDemoChange={setForceDemo}
-        hasServerKey={initial.hasServerKey}
+        fastApiUrl={fastApiUrl}
+        onFastApiUrlChange={setFastApiUrl}
+        hasGoogleKey={initial.runtime.hasGoogleKey}
+        hasOpenAiKey={initial.runtime.hasOpenAiKey}
+        initialFastApiReachable={initial.runtime.fastApiReachable}
       />
 
       <CommandPalette

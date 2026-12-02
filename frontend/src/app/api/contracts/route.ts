@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getRuntimeEnv } from "@/lib/server/env";
+import { checkFastApiHealth } from "@/lib/server/fastapi-bridge";
 import {
   getDemoDocumentById,
   getDemoDocuments,
@@ -12,7 +14,7 @@ export async function GET(req: NextRequest) {
       const doc = getDemoDocumentById(id);
       if (!doc) {
         return NextResponse.json(
-          { error: `Sözleşme bulunamadı: ${id}` },
+          { error: `Contract not found: ${id}` },
           { status: 404 }
         );
       }
@@ -21,18 +23,24 @@ export async function GET(req: NextRequest) {
 
     const manifest = getDemoManifest();
     const documents = getDemoDocuments();
+    const env = getRuntimeEnv();
+    const fastApi = await checkFastApiHealth(env.fastApiUrl, 450);
 
     return NextResponse.json({
       manifest,
       documents,
-      has_server_openai_key: Boolean(
-        process.env.OPENAI_API_KEY &&
-          process.env.OPENAI_API_KEY !== "your_api_key_here"
-      ),
-      has_external_backend: Boolean(process.env.CLAUSEGUARD_API_URL),
+      runtime: {
+        llm_provider: env.llmProvider,
+        default_model: env.modelName,
+        has_google_api_key: Boolean(env.googleApiKey),
+        has_openai_api_key: Boolean(env.openaiApiKey),
+        fastapi_url: env.fastApiUrl,
+        fastapi_reachable: fastApi.reachable,
+      },
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Veri okunamadı.";
+    const message =
+      err instanceof Error ? err.message : "Failed to load contracts.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

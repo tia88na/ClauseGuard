@@ -8,7 +8,10 @@ Enterprise contract risk auditing web application built with Next.js 16 (App Rou
 - **Contract Audit Studio**: Synchronized dual-pane source document reader with exact Python Unicode code-point highlighting (`raw_text[char_start:char_end]`), inline Redline Diff counter-proposals, counsel disposition tracking (`Accept` / `Escalate` / `Dismiss`), and JSON / Markdown Memo / Print PDF export.
 - **Pipeline Benchmark (A / B / C)**: Side-by-side comparison of Single Prompt (A), Chunked + Checklist (B), and Extractor + Critic (C) pipelines with latency, token footprint, cost per 1,000 agreements, and clause consensus matrix.
 - **Corpus, CUAD Explorer & Blind Human Review**: Live inspection of the 12-category risk taxonomy, 20-document CUAD SEC subset (`risk_label: null`), automated data verification ledger, and blind dual-reviewer adjudication console exporting `demo_risk_reviewed.jsonl`.
-- **Hybrid Processing & Analysis**: Integrates with the repository's `data.py` CLI when Python dependencies are installed (with a Schema v1.0 TypeScript + `unpdf`/`mammoth` fallback) and runs in zero-cost Simulation Mode out of the box, with live OpenAI API (`OPENAI_API_KEY` or session modal) and external Python pipeline proxy (`CLAUSEGUARD_API_URL`) support.
+- **Full Backend & Gemini Integration**:
+  - Automatically detects and connects to the Python FastAPI bridge (`uvicorn src.api:app --reload --port 8000`) via `GET /health`, `POST /api/analyze-demo/{dataset_id}`, and `POST /api/analyze-text` (or custom `CLAUSEGUARD_API_URL` / `NEXT_PUBLIC_API_URL`).
+  - Automatically inherits root `.env` credentials (`GOOGLE_API_KEY` / `GEMINI_API_KEY`, `MODEL_NAME=gemini-3.8-flash`, or optional `OPENAI_API_KEY`) for direct live LLM execution when FastAPI is not running.
+  - Integrates with `data.py process` when Python dependencies are installed (with a Schema v1.0 TypeScript + `unpdf`/`mammoth` fallback) and runs in zero-cost Simulation Mode out of the box.
 
 ## Getting Started
 

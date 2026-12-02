@@ -1,6 +1,8 @@
 import { ClauseGuardApp, type InitialAppData } from "@/components/ClauseGuardApp";
 import { analyzeDocument } from "@/lib/server/analyzer";
 import { getEnglishReferenceDocuments } from "@/lib/server/english-templates";
+import { getRuntimeEnv } from "@/lib/server/env";
+import { checkFastApiHealth } from "@/lib/server/fastapi-bridge";
 import {
   getCuadManifest,
   getCuadSummaries,
@@ -19,6 +21,9 @@ export default async function HomePage() {
   const referenceDocuments = [...englishDocs, ...demoDocuments];
   const firstDoc = referenceDocuments[0];
 
+  const env = getRuntimeEnv();
+  const fastApi = await checkFastApiHealth(env.fastApiUrl, 400);
+
   const initialAnalysis = await analyzeDocument(firstDoc, {
     perspective: firstDoc.perspective || "Client",
     forceDemo: true,
@@ -28,10 +33,13 @@ export default async function HomePage() {
   const initial: InitialAppData = {
     referenceDocuments,
     initialAnalysis,
-    hasServerKey: Boolean(
-      process.env.OPENAI_API_KEY &&
-        process.env.OPENAI_API_KEY !== "your_api_key_here"
-    ),
+    runtime: {
+      defaultModel: env.modelName,
+      fastApiUrl: env.fastApiUrl,
+      fastApiReachable: fastApi.reachable,
+      hasGoogleKey: Boolean(env.googleApiKey),
+      hasOpenAiKey: Boolean(env.openaiApiKey),
+    },
     dataset: {
       demo_manifest: getDemoManifest(),
       demo_documents: demoDocuments,

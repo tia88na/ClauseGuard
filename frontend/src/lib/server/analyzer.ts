@@ -9,6 +9,37 @@ import type {
   RiskCategoryId,
 } from "../types";
 import { METHODS_META, RISK_TAXONOMY } from "../taxonomy";
+import { getRuntimeEnv } from "./env";
+import { analyzeViaFastApi, checkFastApiHealth } from "./fastapi-bridge";
+
+const GEMINI_OPENAI_COMPAT_URL =
+  "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions";
+
+const MODEL_PRICING_PER_1M: Record<string, [number, number]> = {
+  "gemini-3.8-flash": [0.0, 0.0],
+  "gemini-3.5-flash-lite": [0.0, 0.0],
+  "gemini-2.5-flash": [0.0, 0.0],
+  "gemini-2.5-flash-lite": [0.0, 0.0],
+  "gemini-2.0-flash": [0.0, 0.0],
+  "gpt-4o-mini": [0.15, 0.6],
+  "gpt-4o": [2.5, 10.0],
+  "gpt-4.1-mini": [0.4, 1.6],
+};
+
+function estimateModelCostUsd(
+  model: string,
+  promptTokens: number,
+  completionTokens: number
+): number {
+  const [inRate, outRate] = MODEL_PRICING_PER_1M[model] ??
+    (model.startsWith("gemini") ? [0.0, 0.0] : [0.15, 0.6]);
+  return Number(
+    ((promptTokens * inRate + completionTokens * outRate) / 1_000_000).toFixed(
+      6
+    )
+  );
+}
 
 interface GroupedClause {
   clause_id: string;
@@ -1110,7 +1141,17 @@ function buildDemoMethodResult(
   };
 }
 
-async function callOpenAIJson(
+function parseJsonLoose(content: string): Record<string, unknown> {
+  const trimmed = content.trim();
+  const unfenced = trimmed
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+  return JSON.parse(unfenced || "{}") as Record<string, unknown>;
+}
+
+async function callProviderJson(
+  provider: "gemini" | "openai",
   apiKey: string,
   model: string,
   systemPrompt: string,
@@ -1122,7 +1163,11 @@ async function callOpenAIJson(
   latencyMs: number;
 }> {
   const started = Date.now();
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const endpoint =
+    provider === "gemini" ? GEMINI_OPENAI_COMPAT_URL : OPENAI_CHAT_URL;
+  const label = provider === "gemini" ? "Google Gemini API" : "OpenAI API";
+
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -1141,7 +1186,7 @@ async function callOpenAIJson(
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`OpenAI API (${res.status}): ${errText.slice(0, 260)}`);
+    throw new Error(`${label} (${res.status}): ${errText.slice(0, 260)}`);
   }
 
   const json = (await res.json()) as {
@@ -1150,18 +1195,19 @@ async function callOpenAIJson(
   };
   const content = json.choices?.[0]?.message?.content ?? "{}";
   return {
-    data: JSON.parse(content) as Record<string, unknown>,
+    data: parseJsonLoose(content),
     promptTokens: json.usage?.prompt_tokens ?? 0,
     completionTokens: json.usage?.completion_tokens ?? 0,
     latencyMs: Date.now() - started,
   };
 }
 
-async function runLiveOpenAIMethod(
+async function runLiveLlmMethod(
   doc: ProcessedDocument,
   clauses: GroupedClause[],
   method: AnalysisMethodId,
   perspective: string,
+  provider: "gemini" | "openai",
   apiKey: string,
   model: string
 ): Promise<MethodRunResult> {
@@ -1192,7 +1238,8 @@ async function runLiveOpenAIMethod(
       "safer_alternative_en": "balanced English alternative (empty if not risky)",
       "severity": "high" | "medium" | "low" | "safe",
       "confidence": 0.0-1.0,
-      "critic_note_tr": "optional critic verification note in Turkish"
+      "critic_note_tr": "optional critic verification note in Turkish",
+      "critic_note_en": "optional critic verification note in English"
     }
   ]
 }`;
@@ -1202,10 +1249,12 @@ async function runLiveOpenAIMethod(
   let totalLatency = 0;
   let criticRejected = 0;
   let rawFindings: Array<Record<string, unknown>> = [];
-  const stageTimings: Array<{ label_tr: string; label_en: string; ms: number }> = [];
+  const stageTimings: Array<{ label_tr: string; label_en: string; ms: number }> =
+    [];
 
   if (method === "A") {
-    const res = await callOpenAIJson(
+    const res = await callProviderJson(
+      provider,
       apiKey,
       model,
       `You are ClauseGuard Method A (Single Prompt). Analyze the full contract for party perspective "${perspective}". Categories:\n${checklistDesc}\n${schemaInstruction}`,
@@ -1223,7 +1272,8 @@ async function runLiveOpenAIMethod(
       ? (res.data.findings as Array<Record<string, unknown>>)
       : [];
   } else if (method === "B") {
-    const res = await callOpenAIJson(
+    const res = await callProviderJson(
+      provider,
       apiKey,
       model,
       `You are ClauseGuard Method B (Chunked + Checklist). Evaluate each grouped clause individually against the 12-item checklist from the "${perspective}" perspective. Preserve every clause_id.\nChecklist:\n${checklistDesc}\n${schemaInstruction}`,
@@ -1241,8 +1291,8 @@ async function runLiveOpenAIMethod(
       ? (res.data.findings as Array<Record<string, unknown>>)
       : [];
   } else {
-    // Method C: Stage 1 Extractor -> Stage 2 Critic
-    const stage1 = await callOpenAIJson(
+    const stage1 = await callProviderJson(
+      provider,
       apiKey,
       model,
       `You are ClauseGuard Stage 1 Extractor. Extract all candidate risky clauses from the "${perspective}" perspective with verbatim quotes.\nCategories:\n${checklistDesc}\n${schemaInstruction}`,
@@ -1257,14 +1307,15 @@ async function runLiveOpenAIMethod(
       ms: stage1.latencyMs,
     });
 
-    const stage2 = await callOpenAIJson(
+    const stage2 = await callProviderJson(
+      provider,
       apiKey,
       model,
       `You are ClauseGuard Stage 2 Critic. Audit the Extractor's draft findings against the full contract and clauses.
-1. Check negations and carve-outs (e.g. "değiştiremez", "istisna", "yalnızca gereken"). Reject false positives by setting is_risky=false and critic_status="rejected_false_positive".
+1. Check negations and carve-outs (e.g. "değiştiremez", "istisna", "cannot unilaterally", "minimum extent required by law"). Reject false positives by setting is_risky=false and critic_status="rejected_false_positive".
 2. Ensure evidence_quote is verbatim from the clause text.
-3. Refine explanation_tr and safer_alternative_tr to be clear, practical, and balanced.
-Include "critic_status": "confirmed" | "rejected_false_positive" | "refined" | "passed_safe" and "critic_note_tr" for each finding.\n${schemaInstruction}`,
+3. Refine explanation and safer_alternative wording to be clear, practical, and balanced.
+Include "critic_status": "confirmed" | "rejected_false_positive" | "refined" | "passed_safe", "critic_note_tr", and "critic_note_en".\n${schemaInstruction}`,
       `Perspective: ${perspective}\nFull Context:\n${doc.normalized_text}\n\nClauses:\n${JSON.stringify(clauseListPayload)}\n\nExtractor Draft:\n${JSON.stringify(stage1.data)}`
     );
     totalPrompt += stage2.promptTokens;
@@ -1278,7 +1329,9 @@ Include "critic_status": "confirmed" | "rejected_false_positive" | "refined" | "
 
     const stage1Map = new Map<string, boolean>();
     if (Array.isArray(stage1.data.findings)) {
-      for (const item of stage1.data.findings as Array<Record<string, unknown>>) {
+      for (const item of stage1.data.findings as Array<
+        Record<string, unknown>
+      >) {
         stage1Map.set(String(item.clause_id ?? ""), Boolean(item.is_risky));
       }
     }
@@ -1303,18 +1356,26 @@ Include "critic_status": "confirmed" | "rejected_false_positive" | "refined" | "
     const raw = byId.get(clause.clause_id) ?? {};
     const isRisky = Boolean(raw.is_risky);
     const cats = Array.isArray(raw.risk_categories)
-      ? (raw.risk_categories
+      ? raw.risk_categories
           .map(String)
-          .filter((c): c is RiskCategoryId => c in RISK_TAXONOMY))
+          .filter((c): c is RiskCategoryId => c in RISK_TAXONOMY)
       : [];
     const quote = String(raw.evidence_quote ?? "");
     const loc = isRisky
-      ? locateEvidenceInRawText(doc.raw_text, quote, clause.char_start, clause.char_end)
+      ? locateEvidenceInRawText(
+          doc.raw_text,
+          quote,
+          clause.char_start,
+          clause.char_end
+        )
       : { verified: true, span: null };
 
     const rawSev = String(raw.severity ?? (isRisky ? "high" : "safe"));
     const severity =
-      rawSev === "high" || rawSev === "medium" || rawSev === "low" || rawSev === "safe"
+      rawSev === "high" ||
+      rawSev === "medium" ||
+      rawSev === "low" ||
+      rawSev === "safe"
         ? rawSev
         : isRisky
           ? "high"
@@ -1339,7 +1400,7 @@ Include "critic_status": "confirmed" | "rejected_false_positive" | "refined" | "
       ),
       safer_alternative_en: isRisky ? String(raw.safer_alternative_en ?? "") : "",
       severity: isRisky ? severity : "safe",
-      confidence: Math.min(1, Math.max(0, Number(raw.confidence ?? 0.85))),
+      confidence: Math.min(1, Math.max(0, Number(raw.confidence ?? 0.88))),
       evidence_verified: loc.verified,
       evidence_span: loc.span,
       critic_status:
@@ -1348,7 +1409,11 @@ Include "critic_status": "confirmed" | "rejected_false_positive" | "refined" | "
             (isRisky ? "confirmed" : "passed_safe"))
           : undefined,
       critic_note_tr: raw.critic_note_tr ? String(raw.critic_note_tr) : undefined,
-      critic_note_en: raw.critic_note_en ? String(raw.critic_note_en) : undefined,
+      critic_note_en: raw.critic_note_en
+        ? String(raw.critic_note_en)
+        : raw.critic_note_tr
+          ? String(raw.critic_note_tr)
+          : undefined,
       extractor_initial_risky:
         typeof raw.extractor_initial_risky === "boolean"
           ? raw.extractor_initial_risky
@@ -1358,13 +1423,12 @@ Include "critic_status": "confirmed" | "rejected_false_positive" | "refined" | "
 
   const risky = findings.filter((f) => f.is_risky);
   const verifiedRisky = risky.filter((f) => f.evidence_verified).length;
-  const cost = Number(
-    ((totalPrompt * 0.15 + totalCompletion * 0.6) / 1_000_000).toFixed(5)
-  );
+  const cost = estimateModelCostUsd(model, totalPrompt, totalCompletion);
   const riskScore = Math.min(
     98,
     risky.reduce((acc, f) => acc + (f.severity === "high" ? 28 : 18), 0)
   );
+  const providerTag = provider === "gemini" ? "Gemini" : "OpenAI";
 
   return {
     method,
@@ -1375,7 +1439,7 @@ Include "critic_status": "confirmed" | "rejected_false_positive" | "refined" | "
     description_tr: meta.description_tr,
     description_en: meta.description_en,
     mode: "live_llm",
-    model_name: model,
+    model_name: `${model} (${providerTag})`,
     latency_ms: totalLatency,
     prompt_tokens: totalPrompt,
     completion_tokens: totalCompletion,
@@ -1386,66 +1450,151 @@ Include "critic_status": "confirmed" | "rejected_false_positive" | "refined" | "
     critic_rejected_count: criticRejected,
     evidence_verification_rate:
       risky.length === 0 ? 100 : Math.round((verifiedRisky / risky.length) * 100),
-    summary_tr: `Canlı LLM (${model}): ${findings.length} maddeden ${risky.length} riskli madde tespit edildi.`,
-    summary_en: `Live LLM (${model}): ${risky.length} risky clause(s) detected across ${findings.length} clauses.`,
+    summary_tr: `Canlı ${providerTag} (${model}): ${findings.length} maddeden ${risky.length} riskli madde tespit edildi.`,
+    summary_en: `Live ${providerTag} (${model}): ${risky.length} risky clause(s) detected across ${findings.length} clauses.`,
     stage_timings: stageTimings,
     findings,
   };
 }
 
+export type EngineModePreference =
+  | "auto"
+  | "fastapi"
+  | "gemini"
+  | "openai"
+  | "simulation";
+
 export async function analyzeDocument(
   doc: ProcessedDocument,
   options?: {
     perspective?: string;
+    engine?: EngineModePreference;
+    provider?: "gemini" | "openai";
     apiKey?: string;
     modelName?: string;
+    fastApiUrl?: string;
     forceDemo?: boolean;
   }
 ): Promise<AnalysisResponse> {
-  const perspective = options?.perspective || doc.perspective || "kiracı / müşteri";
+  const perspective = options?.perspective || doc.perspective || "Client";
   const clauses = groupClauses(doc);
+  const env = getRuntimeEnv();
 
-  // 1. Optional External Python Pipeline Proxy (for future `src/pipeline.py` server)
-  const externalUrl = process.env.CLAUSEGUARD_API_URL;
-  if (externalUrl && !options?.forceDemo) {
-    try {
-      const resp = await fetch(`${externalUrl.replace(/\/$/, "")}/analyze`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ document: doc, perspective }),
-      });
-      if (resp.ok) {
-        return (await resp.json()) as AnalysisResponse;
+  const engine: EngineModePreference = options?.forceDemo
+    ? "simulation"
+    : options?.engine || "auto";
+
+  const fastApiBase = (options?.fastApiUrl || env.fastApiUrl).replace(
+    /\/+$/,
+    ""
+  );
+
+  // 1. Python FastAPI Bridge (`uvicorn src.api:app --port 8000` from model-engineering)
+  if (engine === "fastapi" || engine === "auto") {
+    const health = await checkFastApiHealth(fastApiBase, 650);
+    if (health.reachable) {
+      try {
+        const liveMethodC = await analyzeViaFastApi(
+          fastApiBase,
+          doc,
+          perspective
+        );
+        // Comparative baselines A & B alongside real FastAPI Two-Stage Method C
+        const resA = buildDemoMethodResult(doc, clauses, "A", perspective);
+        const resB = buildDemoMethodResult(doc, clauses, "B", perspective);
+        return {
+          document_id: doc.document_id,
+          perspective,
+          analyzed_at: new Date().toISOString(),
+          mode: "external_backend",
+          model_name: liveMethodC.model_name,
+          methods: { A: resA, B: resB, C: liveMethodC },
+        };
+      } catch (err: unknown) {
+        // If user explicitly forced FastAPI, bubble the error transparently
+        if (engine === "fastapi") throw err;
+        // Otherwise gracefully fall through to direct LLM or simulation
       }
-    } catch {
-      // Fall through cleanly if external backend is unreachable
+    } else if (engine === "fastapi") {
+      throw new Error(
+        `FastAPI backend unreachable at ${fastApiBase}. Start it with: uvicorn src.api:app --reload --port 8000`
+      );
     }
   }
 
-  // 2. Live OpenAI Execution if API key provided (env or user session header)
-  const rawEnvKey = process.env.OPENAI_API_KEY;
-  const validEnvKey =
-    rawEnvKey && rawEnvKey !== "your_api_key_here" ? rawEnvKey : undefined;
-  const apiKey = options?.forceDemo ? undefined : options?.apiKey || validEnvKey;
-  const modelName = options?.modelName || process.env.MODEL_NAME || "gpt-4o-mini";
+  // 2. Direct Live LLM (Google Gemini default via GOOGLE_API_KEY/GEMINI_API_KEY, or OpenAI)
+  if (engine !== "simulation") {
+    const provider: "gemini" | "openai" =
+      engine === "gemini"
+        ? "gemini"
+        : engine === "openai"
+          ? "openai"
+          : options?.provider || env.llmProvider;
 
-  if (apiKey) {
-    const [resA, resB, resC] = await Promise.all([
-      runLiveOpenAIMethod(doc, clauses, "A", perspective, apiKey, modelName),
-      runLiveOpenAIMethod(doc, clauses, "B", perspective, apiKey, modelName),
-      runLiveOpenAIMethod(doc, clauses, "C", perspective, apiKey, modelName),
-    ]);
-    return {
-      document_id: doc.document_id,
-      perspective,
-      analyzed_at: new Date().toISOString(),
-      mode: "live_llm",
-      model_name: modelName,
-      methods: { A: resA, B: resB, C: resC },
-    };
+    const sessionKey = options?.apiKey?.trim() || undefined;
+    const resolvedKey =
+      provider === "gemini"
+        ? sessionKey || env.googleApiKey
+        : sessionKey || env.openaiApiKey;
+
+    const resolvedModel =
+      options?.modelName ||
+      (provider === env.llmProvider
+        ? env.modelName
+        : provider === "gemini"
+          ? "gemini-2.5-flash"
+          : "gpt-4o-mini");
+
+    if (resolvedKey) {
+      const [resA, resB, resC] = await Promise.all([
+        runLiveLlmMethod(
+          doc,
+          clauses,
+          "A",
+          perspective,
+          provider,
+          resolvedKey,
+          resolvedModel
+        ),
+        runLiveLlmMethod(
+          doc,
+          clauses,
+          "B",
+          perspective,
+          provider,
+          resolvedKey,
+          resolvedModel
+        ),
+        runLiveLlmMethod(
+          doc,
+          clauses,
+          "C",
+          perspective,
+          provider,
+          resolvedKey,
+          resolvedModel
+        ),
+      ]);
+      return {
+        document_id: doc.document_id,
+        perspective,
+        analyzed_at: new Date().toISOString(),
+        mode: "live_llm",
+        model_name: `${resolvedModel} (${provider === "gemini" ? "Gemini" : "OpenAI"})`,
+        methods: { A: resA, B: resB, C: resC },
+      };
+    }
+
+    if (engine === "gemini" || engine === "openai") {
+      throw new Error(
+        provider === "gemini"
+          ? "Google Gemini API key not configured. Add GOOGLE_API_KEY to .env or enter a session key in Engine Settings."
+          : "OpenAI API key not configured. Add OPENAI_API_KEY to .env or enter a session key in Engine Settings."
+      );
+    }
   }
 
-  // 3. Transparent Interactive Demo Simulation Mode
+  // 3. Transparent Zero-Cost Simulation Mode
   const resA = buildDemoMethodResult(doc, clauses, "A", perspective);
   const resB = buildDemoMethodResult(doc, clauses, "B", perspective);
   const resC = buildDemoMethodResult(doc, clauses, "C", perspective);
@@ -1455,7 +1604,7 @@ export async function analyzeDocument(
     perspective,
     analyzed_at: new Date().toISOString(),
     mode: "demo_simulation",
-    model_name: "demo-simulator (gpt-4o-mini profile)",
+    model_name: "Simulation Engine (gemini-3.8-flash profile)",
     methods: { A: resA, B: resB, C: resC },
   };
 }

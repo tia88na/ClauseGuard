@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  CheckCircle2,
   Database,
   FileText,
   GitCompareArrows,
@@ -10,7 +11,9 @@ import {
   KeyRound,
   LayoutDashboard,
   Moon,
+  RefreshCw,
   Search,
+  Server,
   Settings2,
   ShieldCheck,
   Sparkles,
@@ -26,30 +29,118 @@ import type {
 import { cn, DEMO_MATTER_LABELS } from "@/lib/taxonomy";
 import { ActionButton, EASE_FRESH } from "./ui/MotionPrimitives";
 
+export type EngineMode =
+  | "auto"
+  | "fastapi"
+  | "gemini"
+  | "openai"
+  | "simulation";
+
 interface ApiSettingsModalProps {
   open: boolean;
   onClose: () => void;
   locale: Locale;
+  engineMode: EngineMode;
+  onEngineModeChange: (m: EngineMode) => void;
   apiKey: string;
   onApiKeyChange: (k: string) => void;
   modelName: string;
   onModelNameChange: (m: string) => void;
-  forceDemo: boolean;
-  onForceDemoChange: (v: boolean) => void;
-  hasServerKey: boolean;
+  fastApiUrl: string;
+  onFastApiUrlChange: (url: string) => void;
+  hasGoogleKey: boolean;
+  hasOpenAiKey: boolean;
+  initialFastApiReachable: boolean;
 }
+
+const GEMINI_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-2.5-flash",
+];
+
+const OPENAI_MODELS = ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini"];
 
 export function ApiSettingsModal({
   open,
   onClose,
+  engineMode,
+  onEngineModeChange,
   apiKey,
   onApiKeyChange,
   modelName,
   onModelNameChange,
-  forceDemo,
-  onForceDemoChange,
-  hasServerKey,
+  fastApiUrl,
+  onFastApiUrlChange,
+  hasGoogleKey,
+  hasOpenAiKey,
+  initialFastApiReachable,
 }: ApiSettingsModalProps) {
+  const [fastApiStatus, setFastApiStatus] = useState<
+    "idle" | "checking" | "online" | "offline"
+  >(initialFastApiReachable ? "online" : "idle");
+
+  async function probeFastApi() {
+    setFastApiStatus("checking");
+    try {
+      const res = await fetch(
+        `/api/health?url=${encodeURIComponent(fastApiUrl)}`
+      );
+      const data = (await res.json()) as {
+        fastapi?: { reachable?: boolean };
+      };
+      setFastApiStatus(data.fastapi?.reachable ? "online" : "offline");
+    } catch {
+      setFastApiStatus("offline");
+    }
+  }
+
+  const showGeminiModels = engineMode === "gemini" || engineMode === "auto";
+  const showOpenAiModels = engineMode === "openai";
+  const modelChoices = showOpenAiModels ? OPENAI_MODELS : GEMINI_MODELS;
+
+  const modes: Array<{
+    id: EngineMode;
+    title: string;
+    desc: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    {
+      id: "auto",
+      title: "Auto (Recommended)",
+      desc: "Uses FastAPI src/api.py if live, else Gemini/OpenAI .env key, else Simulation.",
+      icon: Sparkles,
+    },
+    {
+      id: "fastapi",
+      title: "FastAPI Bridge (:8000)",
+      desc: "Connects directly to Python uvicorn src.api:app TwoStageAnalyzer.",
+      icon: Server,
+    },
+    {
+      id: "gemini",
+      title: "Google Gemini Direct",
+      desc: hasGoogleKey
+        ? "GOOGLE_API_KEY detected from .env."
+        : "Calls Gemini free-tier API directly via session key.",
+      icon: KeyRound,
+    },
+    {
+      id: "openai",
+      title: "OpenAI Direct",
+      desc: hasOpenAiKey
+        ? "OPENAI_API_KEY detected from .env."
+        : "Optional OpenAI execution via session key.",
+      icon: KeyRound,
+    },
+    {
+      id: "simulation",
+      title: "Simulation Engine",
+      desc: "Zero-cost instant demonstration across Methods A, B, and C.",
+      icon: ShieldCheck,
+    },
+  ];
+
   return (
     <AnimatePresence>
       {open && (
@@ -67,7 +158,7 @@ export function ApiSettingsModal({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.2, ease: EASE_FRESH }}
             onClick={(e) => e.stopPropagation()}
-            className="surface-elevated w-full max-w-lg rounded-2xl p-6 space-y-5"
+            className="surface-elevated w-full max-w-xl rounded-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -76,10 +167,10 @@ export function ApiSettingsModal({
                 </div>
                 <div>
                   <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-                    Inference Engine & API
+                    Inference Engine & Backend Integration
                   </h3>
                   <p className="text-xs text-[var(--text-muted)]">
-                    Choose between Simulation Mode and Live OpenAI execution.
+                    Connect to Python FastAPI (`src/api.py`), Google Gemini, OpenAI, or Simulation.
                   </p>
                 </div>
               </div>
@@ -92,108 +183,160 @@ export function ApiSettingsModal({
               </button>
             </div>
 
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => onForceDemoChange(true)}
-                  className={cn(
-                    "rounded-xl border p-3.5 text-left transition cursor-pointer",
-                    forceDemo
-                      ? "border-[var(--brand)] bg-[var(--brand-soft)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-muted-card)] hover:border-[var(--border-strong)]"
-                  )}
-                >
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
-                    <Sparkles className="h-3.5 w-3.5 text-[var(--brand)]" />
-                    <span>Simulation Engine</span>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                    Zero-cost deterministic 3-pipeline demonstration.
-                  </p>
-                </button>
+            {/* Engine Mode Selector */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {modes.map((m) => {
+                const Icon = m.icon;
+                const active = engineMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => {
+                      onEngineModeChange(m.id);
+                      if (m.id === "gemini" && !modelName.startsWith("gemini")) {
+                        onModelNameChange("gemini-3.8-flash");
+                      } else if (m.id === "openai" && !modelName.startsWith("gpt")) {
+                        onModelNameChange("gpt-4o-mini");
+                      }
+                    }}
+                    className={cn(
+                      "rounded-xl border p-3 text-left transition cursor-pointer",
+                      active
+                        ? "border-[var(--brand)] bg-[var(--brand-soft)]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-muted-card)] hover:border-[var(--border-strong)]",
+                      m.id === "auto" && "sm:col-span-2"
+                    )}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+                      <Icon className="h-3.5 w-3.5 text-[var(--brand)]" />
+                      <span>{m.title}</span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">
+                      {m.desc}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
 
-                <button
-                  type="button"
-                  onClick={() => onForceDemoChange(false)}
-                  className={cn(
-                    "rounded-xl border p-3.5 text-left transition cursor-pointer",
-                    !forceDemo
-                      ? "border-[var(--safe-solid)] bg-[var(--safe-soft)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-muted-card)] hover:border-[var(--border-strong)]"
-                  )}
-                >
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
-                    <KeyRound className="h-3.5 w-3.5 text-[var(--safe-solid)]" />
-                    <span>Live OpenAI API</span>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                    {hasServerKey
-                      ? "Server .env API key detected."
-                      : "Enter an ephemeral session API key below."}
-                  </p>
-                </button>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Target Model
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini"].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => onModelNameChange(m)}
+            {/* FastAPI Bridge URL & Live Health Probe */}
+            {(engineMode === "auto" || engineMode === "fastapi") && (
+              <div className="surface-inset rounded-xl p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Python FastAPI Bridge URL (`src/api.py`)
+                  </label>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
+                      fastApiStatus === "online"
+                        ? "badge-safe"
+                        : fastApiStatus === "offline"
+                          ? "badge-warn"
+                          : "badge-neutral"
+                    )}
+                  >
+                    {fastApiStatus === "online" && (
+                      <CheckCircle2 className="h-3 w-3" />
+                    )}
+                    {fastApiStatus === "online"
+                      ? "Connected"
+                      : fastApiStatus === "offline"
+                        ? "Not Running"
+                        : fastApiStatus === "checking"
+                          ? "Checking…"
+                          : "Ready to Probe"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={fastApiUrl}
+                    onChange={(e) => onFastApiUrlChange(e.target.value)}
+                    placeholder="http://127.0.0.1:8000"
+                    className="flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void probeFastApi()}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--brand)] transition cursor-pointer"
+                  >
+                    <RefreshCw
                       className={cn(
-                        "rounded-lg border py-2 font-mono text-xs font-semibold transition cursor-pointer",
-                        modelName === m
-                          ? "badge-brand"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-muted-card)] text-[var(--text-secondary)]"
+                        "h-3.5 w-3.5",
+                        fastApiStatus === "checking" && "animate-spin"
                       )}
-                    >
-                      {m}
-                    </button>
-                  ))}
+                    />
+                    Test
+                  </button>
+                </div>
+                <p className="font-mono text-[10.5px] text-[var(--text-muted)]">
+                  Start backend: uvicorn src.api:app --reload --port 8000
+                </p>
+              </div>
+            )}
+
+            {/* Direct LLM Model & Ephemeral Key */}
+            {(showGeminiModels || showOpenAiModels) && (
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Target Model ({showOpenAiModels ? "OpenAI" : "Google Gemini"})
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {modelChoices.map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => onModelNameChange(m)}
+                        className={cn(
+                          "rounded-lg border py-2 font-mono text-[11px] font-semibold transition cursor-pointer",
+                          modelName === m
+                            ? "badge-brand"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-muted-card)] text-[var(--text-secondary)]"
+                        )}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    {showOpenAiModels
+                      ? "OpenAI API Key"
+                      : "Google Gemini API Key"}{" "}
+                    <span className="normal-case font-normal">
+                      (optional override; root .env auto-loaded)
+                    </span>
+                  </label>
+                  <input
+                    type="password"
+                    value={apiKey}
+                    onChange={(e) => onApiKeyChange(e.target.value)}
+                    placeholder={showOpenAiModels ? "sk-..." : "AIza..."}
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand)] focus:outline-none"
+                  />
                 </div>
               </div>
+            )}
 
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  OpenAI API Key{" "}
-                  <span className="normal-case font-normal">
-                    (in-memory session only)
-                  </span>
-                </label>
-                <input
-                  type="password"
-                  value={apiKey}
-                  onChange={(e) => {
-                    onApiKeyChange(e.target.value);
-                    if (e.target.value.trim()) onForceDemoChange(false);
-                  }}
-                  placeholder="sk-..."
-                  className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand)] focus:outline-none"
-                />
-              </div>
-
-              <div className="surface-inset rounded-xl p-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                <ShieldCheck className="mr-1.5 inline h-3.5 w-3.5 text-[var(--safe-solid)]" />
-                Keys are never persisted to disk or git. Set{" "}
-                <code className="font-mono font-semibold text-[var(--text-primary)]">
-                  CLAUSEGUARD_API_URL
-                </code>{" "}
-                to connect directly to the team&apos;s Python{" "}
-                <code className="font-mono font-semibold text-[var(--text-primary)]">
-                  src/pipeline.py
-                </code>{" "}
-                service.
-              </div>
+            <div className="surface-inset rounded-xl p-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+              <ShieldCheck className="mr-1.5 inline h-3.5 w-3.5 text-[var(--safe-solid)]" />
+              Credentials stay strictly in memory and are never committed. Root{" "}
+              <code className="font-mono font-semibold text-[var(--text-primary)]">
+                .env
+              </code>{" "}
+              values (<code className="font-mono">GOOGLE_API_KEY</code>,{" "}
+              <code className="font-mono">GEMINI_API_KEY</code>,{" "}
+              <code className="font-mono">MODEL_NAME</code>) are inherited automatically.
             </div>
 
             <div className="flex justify-end">
               <ActionButton variant="primary" size="sm" onClick={onClose}>
-                Save Configuration
+                Save & Apply
               </ActionButton>
             </div>
           </motion.div>
