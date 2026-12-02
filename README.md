@@ -49,9 +49,9 @@ to the provider during analysis; label files are never placed in a prompt.
 | Two-stage analysis, Method C (`src/analysis/`) | Implemented |
 | FastAPI service (`src/api.py`) | Implemented |
 | Next.js interface (`frontend/`) | Implemented |
-| Baseline methods A and B | Not implemented yet |
-| Evaluation runner (`src/eval/`) | Not implemented yet |
-| Automated tests (`tests/`) | 34 tests, all passing |
+| Baseline methods A and B (`src/analysis/single_prompt.py`, `chunked_checklist.py`) | Implemented |
+| Evaluation runner (`src/eval/run_eval.py`) | Implemented |
+| Automated tests (`tests/`) | 39 tests, all passing |
 
 ## Measured so far
 
@@ -147,13 +147,13 @@ ClauseGuard/
 ├── examples/                 # integration example and sample response
 ├── scripts/                  # CUAD download, demo build, pack verification
 ├── src/
-│   ├── analysis/             # two-stage pipeline, prompts, LLM client, schemas
+│   ├── analysis/             # methods A/B/C, prompts, LLM client, schemas
 │   ├── data/                 # extraction, segmentation, CUAD conversion
-│   ├── eval/                 # metrics and evaluation runner (planned)
+│   ├── eval/                 # metrics, R7 ROI and evaluation runner
 │   ├── api.py                # FastAPI service
 │   ├── pipeline.py           # orchestration and analyzer registry
 │   └── schemas.py            # shared output contract
-├── tests/                    # 34 automated tests
+├── tests/                    # 39 automated tests
 ├── data.py                   # data component entry point and CLI
 ├── requirements.txt          # full application
 ├── requirements-data.txt     # data component only
