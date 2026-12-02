@@ -1,0 +1,73 @@
+{
+  "documents": 6,
+  "labeled_clauses": 48,
+  "planted_risky_clauses": 18,
+  "non_target_risk_clauses": 30,
+  "human_reviewed": 0,
+  "origin": "AI-generated synthetic examples for ClauseGuard",
+  "license_note": "New synthetic text; no real private contract used.",
+  "split_note": "demo/dev/test_candidate are whole documents. test_candidate is NOT an independent validated test set.",
+  "evaluation_note": "TXT is canonical for clause IDs/offsets. PDF is an input-format demo, not a second independent sample.",
+  "catalog": [
+    {
+      "dataset_id": "kira_01",
+      "document_id": "doc_e6e48622169b90d119df",
+      "split": "demo",
+      "type": "kira",
+      "perspective": "kiracı",
+      "txt": "data\\demo_contracts\\kira_01.txt",
+      "pdf": "data\\demo_contracts\\kira_01.pdf",
+      "txt_sha256": "e6e48622169b90d119dfc68b2a113b77079eaf2941717a3ebc10b8ca88b76511"
+    },
+    {
+      "dataset_id": "nda_01",
+      "document_id": "doc_c02d5cdce582f5e63c64",
+      "split": "demo",
+      "type": "nda",
+      "perspective": "bilgiyi alan",
+      "txt": "data\\demo_contracts\\nda_01.txt",
+      "pdf": "data\\demo_contracts\\nda_01.pdf",
+      "txt_sha256": "c02d5cdce582f5e63c64f9444f7ecad17b4079fadf409b851d719b00b9be085c"
+    },
+    {
+      "dataset_id": "hizmet_01",
+      "document_id": "doc_f6ed2ba1a358c0bafd60",
+      "split": "dev",
+      "type": "hizmet",
+      "perspective": "müşteri",
+      "txt": "data\\demo_contracts\\hizmet_01.txt",
+      "pdf": "data\\demo_contracts\\hizmet_01.pdf",
+      "txt_sha256": "f6ed2ba1a358c0bafd600e47f4712b411f9f181ba530d1591ff6308260d7c35c"
+    },
+    {
+      "dataset_id": "kira_02",
+      "document_id": "doc_6aa27e2188c65a9a0514",
+      "split": "dev",
+      "type": "kira",
+      "perspective": "kiracı",
+      "txt": "data\\demo_contracts\\kira_02.txt",
+      "pdf": "data\\demo_contracts\\kira_02.pdf",
+      "txt_sha256": "6aa27e2188c65a9a0514c05d86fed2535ef6ef2edecc9a23d8c806b08f4e0eef"
+    },
+    {
+      "dataset_id": "nda_02",
+      "document_id": "doc_2be3a208b306a04e35dd",
+      "split": "test_candidate",
+      "type": "nda",
+      "perspective": "bilgiyi alan",
+      "txt": "data\\demo_contracts\\nda_02.txt",
+      "pdf": "data\\demo_contracts\\nda_02.pdf",
+      "txt_sha256": "2be3a208b306a04e35ddb5a57aadbfc71c3d9dcf19145993ddaa3f8617144fd7"
+    },
+    {
+      "dataset_id": "hizmet_02",
+      "document_id": "doc_fa6785760a5c99ef62ec",
+      "split": "test_candidate",
+      "type": "hizmet",
+      "perspective": "hizmet sağlayıcı",
+      "txt": "data\\demo_contracts\\hizmet_02.txt",
+      "pdf": "data\\demo_contracts\\hizmet_02.pdf",
+      "txt_sha256": "fa6785760a5c99ef62ec5266b4dd1daf25d95ee3c3e9fded989c8d4d34e9c736"
+    }
+  ]
+}

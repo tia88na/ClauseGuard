@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Data preparation downloads and local outputs
+/data/raw/
+/work/
+.env.*
+!.env.example

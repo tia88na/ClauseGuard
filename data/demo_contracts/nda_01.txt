@@ -1,0 +1,27 @@
+Bilgi Paylaşımı ve Gizlilik Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Amaç
+Paylaşan A ve Alan B, bir yazılım iş birliğini değerlendirmek üzere teknik bilgileri paylaşır. Bu metin kurgusal bir eğitim örneğidir.
+
+Madde 2 - Kapsam
+Gizli olduğu yazılı olarak belirtilen teknik dokümanlar gizlilik kapsamındadır. Kamuya açık bilgiler bu kapsamda değildir.
+
+Madde 3 - Kullanım
+Bilgi yalnızca belirtilen iş birliğini değerlendirmek için kullanılabilir. Başka kullanım için paylaşanın yazılı izni alınır.
+
+Madde 4 - İhlal bedeli
+En küçük bildirim gecikmesinde dahi bilgiyi alan, zarar oluşup oluşmadığına bakılmaksızın her olay için 5.000.000 TL öder; toplam tutara üst sınır uygulanmaz.
+
+Madde 5 - Erişim
+Bilgiye yalnızca değerlendirmede görevli kişiler erişebilir. Erişim listesi taraflar arasında yazılı olarak paylaşılır.
+
+Madde 6 - Önceden mevcut eserler
+Bilgiyi alanın bu görüşmeden önce geliştirdiği tüm yazılımların ve ileride bağımsız geliştireceği eserlerin mülkiyeti, herhangi bir bedel ödenmeden paylaşana geçer.
+
+Madde 7 - Yasal açıklama
+Bilgiyi alan, yetkili makam tarafından açıklama yapması zorunlu tutulsa bile hiçbir bilgi açıklayamaz ve hiçbir istisnadan yararlanamaz.
+
+Madde 8 - İade
+Değerlendirme sona erdiğinde taraflar belgelerin iadesini veya silinmesini yazılı olarak planlar. Zorunlu saklama ihtiyaçları ayrıca kayda alınır.

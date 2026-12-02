@@ -1,0 +1,27 @@
+Yazılım Bakım Hizmeti Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Hizmet
+Sağlayıcı A, Müşteri B için örnek uygulamanın bakımını yapar. Bu sözleşme yalnızca eğitim amacıyla üretilmiştir.
+
+Madde 2 - Takvim
+Planlı bakım tarihleri en az üç gün önce yazılı olarak paylaşılır. Tarih değişiklikleri tarafların ortak onayıyla yapılır.
+
+Madde 3 - Ücret
+Sağlayıcı, bakım ücretine dilediği anda gerekçesiz ek bedel koyabilir. Müşteri ek bedeli reddedemez ve sözleşmeyi bu nedenle sona erdiremez.
+
+Madde 4 - Kayıt
+Yapılan bakımın tarihi, kapsamı ve sonucu aylık hizmet kaydında gösterilir. Müşteri bu kaydı inceleyebilir.
+
+Madde 5 - Peşin bedel
+Sağlayıcı hizmeti hiçbir gerekçe göstermeden hemen durdurabilir. Bu durumda henüz verilmeyen hizmetler için ödenmiş bütün bedeller de sağlayıcıda kalır.
+
+Madde 6 - Kapsam değişikliği
+Yeni bir özellik talebi için iş kapsamı, ücret ve tarih yazılı olarak birlikte belirlenir. Onay gelmeden ek iş başlatılmaz.
+
+Madde 7 - Sorumluluk
+Sağlayıcı kendi ağır hatasıyla müşteri verilerini silse dahi hiçbir sorumluluk üstlenmez. Müşteri her türlü talep hakkından önceden vazgeçer.
+
+Madde 8 - İletişim
+Taraflar teknik bildirimleri ortak kayıt kanalında tutar. Kanal kesintisinde alternatif yazılı iletişim kullanılır.

@@ -1,0 +1,27 @@
+Tasarım Görüşmeleri Gizlilik Metni
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Görüşme
+Tasarımcı A ve Atölye B bir prototip görüşmesi yürütür. Metindeki bütün taraflar kurgusaldır ve belge bir eğitim verisidir.
+
+Madde 2 - İstisnalar
+Görüşme öncesinde kamuya açıklanmış tasarımlar gizli sayılmaz. Alıcının bağımsız geliştirdiğini kayıtlarla gösterebildiği bilgiler de kapsam dışıdır.
+
+Madde 3 - Denetim erişimi
+Paylaşan, herhangi bir zamanda alıcının tüm özel hesaplarına, kişisel yazışmalarına ve bu projeyle ilgisiz dosyalarına sınırsız erişebilir.
+
+Madde 4 - Zorunlu bildirim
+Yetkili makamın zorunlu talebi halinde yalnızca gereken bilgiler açıklanır. İzin verildiği ölçüde diğer tarafa bildirim yapılır.
+
+Madde 5 - Süre
+Gizli prototip dosyalarına ilişkin yükümlülük görüşmelerin bitiminden sonra iki yıl devam eder. Kamuya açık hale gelen bilgiler kapsamdan çıkar.
+
+Madde 6 - Rekabet
+Alıcı, dünyanın hiçbir yerinde ve süresiz olarak herhangi bir tasarım işi yapamaz; bu sınırlama paylaşılan bilgilerle ilgisiz işler için de geçerlidir.
+
+Madde 7 - Çalışma dosyaları
+Paylaşan, alıcının bütün kişisel taslaklarına ve görüşmeyle ilgisiz önceden oluşturduğu arşivine bedelsiz sahip olur.
+
+Madde 8 - Belge listesi
+Görüşmede paylaşılan dosyalar tarih ve sürüm bilgisiyle listelenir. Taraflar eksik veya yanlış kayıtları birlikte düzeltir.
