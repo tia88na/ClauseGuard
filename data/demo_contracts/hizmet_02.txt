@@ -1,0 +1,27 @@
+İçerik Üretim Hizmeti Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - İş
+Üretici A, Müşteri B için üç örnek tanıtım metni hazırlar. Bu belge kurgusal eğitim verisidir.
+
+Madde 2 - Teslim
+Metinler kararlaştırılan dosya biçiminde teslim edilir. Teslim alındığı yazılı kayıtla doğrulanır.
+
+Madde 3 - Düzeltmeler
+Müşteri istediği sayıda yeni iş ve düzeltme talep edebilir; üretici bunları süre ve kapsam sınırı olmadan ücretsiz tamamlamak zorundadır.
+
+Madde 4 - Gecikme ayrımı
+Müşterinin gerekli bilgileri geç vermesi nedeniyle oluşan gecikme üreticiye yüklenmez. Yeni teslim günü yazılı olarak birlikte belirlenir.
+
+Madde 5 - Zarar üst sınırı
+Üretici, müşterinin kendi kararlarından kaynaklansa bile bütün doğrudan ve dolaylı kayıpları hiçbir tutar sınırı olmadan karşılar.
+
+Madde 6 - Ödeme şartı
+Müşteri teslimi kabul etse dahi kendi müşterisinden tahsilat yapmadıkça üreticiye ödeme yapmaz; bekleme süresine üst sınır konulmaz.
+
+Madde 7 - Kaynak dosyalar
+Bu iş için hazırlanan son dosyalar ve teslim biçimi iş başlangıcında belirlenir. Önceden mevcut araçlar üreticide kalır.
+
+Madde 8 - İnceleme
+Müşteri inceleme notlarını tek bir yazılı listede sunar. Taraflar değişikliklerin kapsamını birlikte teyit eder.

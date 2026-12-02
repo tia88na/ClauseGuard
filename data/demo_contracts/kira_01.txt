@@ -1,0 +1,27 @@
+Konut Kullanım Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Taraflar
+Bu eğitim örneğinde Kiraya Veren A ile Kiracı B, yalnızca örnek konutun kullanımı için anlaşmıştır. Gerçek kişi, adres veya kimlik bilgisi içermez.
+
+Madde 2 - Kullanım
+Konut yalnızca barınma amacıyla kullanılacaktır. Kullanım amacındaki değişiklikler iki tarafın yazılı anlaşmasına bağlıdır.
+
+Madde 3 - Bedelin değiştirilmesi
+Kiraya veren, kira bedelini herhangi bir gerekçe göstermeden istediği tarihte ve istediği oranda tek taraflı artırabilir.
+
+Madde 4 - Teslim kaydı
+Teslimde görülen eşyalar ve mevcut hasarlar iki tarafın birlikte düzenlediği tutanağa yazılır. Tutanak her iki tarafa verilir.
+
+Madde 5 - Teminat
+Kiracı sözleşme sonunda bütün yükümlülüklerini yerine getirmiş olsa bile verilen teminatın tamamı kiraya verene kalır; iade talep edilemez.
+
+Madde 6 - Bildirim
+Bakım talepleri yazılı olarak iletilir. Taraflar alınan bildirimi kayda geçirir ve görüşme için uygun bir tarih belirler.
+
+Madde 7 - Zararlar
+Kiracı, kendi kusuru bulunmasa bile binada ve çevrede oluşan her türlü zararı tutar sınırı olmaksızın ödemeyi kabul eder.
+
+Madde 8 - Ekler
+Taraflarca imzalanmayan ek belgeler bu eğitim sözleşmesinin parçası sayılmaz. Yeni ekler iki tarafın yazılı onayıyla eklenir.

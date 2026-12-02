@@ -1,0 +1,80 @@
+[
+  {
+    "id": "kira_01", "title": "Konut Kullanım Sözleşmesi", "type": "kira", "split": "demo", "perspective": "kiracı",
+    "clauses": [
+      ["Taraflar", "Bu eğitim örneğinde Kiraya Veren A ile Kiracı B, yalnızca örnek konutun kullanımı için anlaşmıştır. Gerçek kişi, adres veya kimlik bilgisi içermez.", null, "Hedef risk türlerinden biri tasarlanmadı."],
+      ["Kullanım", "Konut yalnızca barınma amacıyla kullanılacaktır. Kullanım amacındaki değişiklikler iki tarafın yazılı anlaşmasına bağlıdır.", null, "Değişiklik için karşılıklı anlaşma aranıyor."],
+      ["Bedelin değiştirilmesi", "Kiraya veren, kira bedelini herhangi bir gerekçe göstermeden istediği tarihte ve istediği oranda tek taraflı artırabilir.", "unilateral_change", "Tutar ve zaman sınırı olmadan tek taraflı bedel değişikliği öngörülüyor."],
+      ["Teslim kaydı", "Teslimde görülen eşyalar ve mevcut hasarlar iki tarafın birlikte düzenlediği tutanağa yazılır. Tutanak her iki tarafa verilir.", null, "Ortak teslim kaydı öngörülüyor."],
+      ["Teminat", "Kiracı sözleşme sonunda bütün yükümlülüklerini yerine getirmiş olsa bile verilen teminatın tamamı kiraya verene kalır; iade talep edilemez.", "unconditional_forfeiture", "Yükümlülükler yerine getirilse bile teminatın tamamı kaybediliyor."],
+      ["Bildirim", "Bakım talepleri yazılı olarak iletilir. Taraflar alınan bildirimi kayda geçirir ve görüşme için uygun bir tarih belirler.", null, "Sınırsız yükümlülük ya da feragat tasarlanmadı."],
+      ["Zararlar", "Kiracı, kendi kusuru bulunmasa bile binada ve çevrede oluşan her türlü zararı tutar sınırı olmaksızın ödemeyi kabul eder.", "unlimited_liability", "Kusur ve tutar sınırı olmaksızın geniş zarar sorumluluğu yükleniyor."],
+      ["Ekler", "Taraflarca imzalanmayan ek belgeler bu eğitim sözleşmesinin parçası sayılmaz. Yeni ekler iki tarafın yazılı onayıyla eklenir.", null, "Tek taraflı ekleme yetkisi yok."]
+    ]
+  },
+  {
+    "id": "nda_01", "title": "Bilgi Paylaşımı ve Gizlilik Sözleşmesi", "type": "nda", "split": "demo", "perspective": "bilgiyi alan",
+    "clauses": [
+      ["Amaç", "Paylaşan A ve Alan B, bir yazılım iş birliğini değerlendirmek üzere teknik bilgileri paylaşır. Bu metin kurgusal bir eğitim örneğidir.", null, "Amaç tanımlanıyor."],
+      ["Kapsam", "Gizli olduğu yazılı olarak belirtilen teknik dokümanlar gizlilik kapsamındadır. Kamuya açık bilgiler bu kapsamda değildir.", null, "Kapsam ve kamuya açık bilgi istisnası belirtiliyor."],
+      ["Kullanım", "Bilgi yalnızca belirtilen iş birliğini değerlendirmek için kullanılabilir. Başka kullanım için paylaşanın yazılı izni alınır.", null, "Amaçla sınırlı kullanım öngörülüyor."],
+      ["İhlal bedeli", "En küçük bildirim gecikmesinde dahi bilgiyi alan, zarar oluşup oluşmadığına bakılmaksızın her olay için 5.000.000 TL öder; toplam tutara üst sınır uygulanmaz.", "disproportionate_penalty", "Küçük gecikme için yüksek sabit bedel ve toplam üst sınır bulunmuyor."],
+      ["Erişim", "Bilgiye yalnızca değerlendirmede görevli kişiler erişebilir. Erişim listesi taraflar arasında yazılı olarak paylaşılır.", null, "Erişim kapsamı belirli."],
+      ["Önceden mevcut eserler", "Bilgiyi alanın bu görüşmeden önce geliştirdiği tüm yazılımların ve ileride bağımsız geliştireceği eserlerin mülkiyeti, herhangi bir bedel ödenmeden paylaşana geçer.", "broad_ip_transfer", "Önceki ve bağımsız gelecekteki çalışmalar da bedelsiz devre dahil ediliyor."],
+      ["Yasal açıklama", "Bilgiyi alan, yetkili makam tarafından açıklama yapması zorunlu tutulsa bile hiçbir bilgi açıklayamaz ve hiçbir istisnadan yararlanamaz.", "mandatory_disclosure_block", "Zorunlu açıklama durumları için de mutlak yasak tasarlanıyor; uzman incelemesi gerekir."],
+      ["İade", "Değerlendirme sona erdiğinde taraflar belgelerin iadesini veya silinmesini yazılı olarak planlar. Zorunlu saklama ihtiyaçları ayrıca kayda alınır.", null, "Saklama gereksinimleri için istisna mevcut."]
+    ]
+  },
+  {
+    "id": "hizmet_01", "title": "Yazılım Bakım Hizmeti Sözleşmesi", "type": "hizmet", "split": "dev", "perspective": "müşteri",
+    "clauses": [
+      ["Hizmet", "Sağlayıcı A, Müşteri B için örnek uygulamanın bakımını yapar. Bu sözleşme yalnızca eğitim amacıyla üretilmiştir.", null, "Hizmetin konusu belirtiliyor."],
+      ["Takvim", "Planlı bakım tarihleri en az üç gün önce yazılı olarak paylaşılır. Tarih değişiklikleri tarafların ortak onayıyla yapılır.", null, "Ortak onay ve bildirim var."],
+      ["Ücret", "Sağlayıcı, bakım ücretine dilediği anda gerekçesiz ek bedel koyabilir. Müşteri ek bedeli reddedemez ve sözleşmeyi bu nedenle sona erdiremez.", "unilateral_change", "Tek taraflı ek bedel ve müşterinin çıkış hakkının kapatılması birleşiyor."],
+      ["Kayıt", "Yapılan bakımın tarihi, kapsamı ve sonucu aylık hizmet kaydında gösterilir. Müşteri bu kaydı inceleyebilir.", null, "İzlenebilir hizmet kaydı tanımlanıyor."],
+      ["Peşin bedel", "Sağlayıcı hizmeti hiçbir gerekçe göstermeden hemen durdurabilir. Bu durumda henüz verilmeyen hizmetler için ödenmiş bütün bedeller de sağlayıcıda kalır.", "unconditional_forfeiture", "Hizmet verilmeyen dönemlere ait peşin bedeller de koşulsuz tutuluyor."],
+      ["Kapsam değişikliği", "Yeni bir özellik talebi için iş kapsamı, ücret ve tarih yazılı olarak birlikte belirlenir. Onay gelmeden ek iş başlatılmaz.", null, "Ek iş karşılıklı onaya bağlı."],
+      ["Sorumluluk", "Sağlayıcı kendi ağır hatasıyla müşteri verilerini silse dahi hiçbir sorumluluk üstlenmez. Müşteri her türlü talep hakkından önceden vazgeçer.", "blanket_waiver", "Ağır hata dahil tüm sorumluluk ve talep hakları için kapsamlı feragat var."],
+      ["İletişim", "Taraflar teknik bildirimleri ortak kayıt kanalında tutar. Kanal kesintisinde alternatif yazılı iletişim kullanılır.", null, "Bildirim süreci tanımlanıyor."]
+    ]
+  },
+  {
+    "id": "kira_02", "title": "Çalışma Alanı Kullanım Sözleşmesi", "type": "kira", "split": "dev", "perspective": "kiracı",
+    "clauses": [
+      ["Konu", "İşletmeci A, Kullanıcı B'ye belirlenen çalışma masasını kullandırır. Belge gerçek işlem için değil eğitim denemesi için yazılmıştır.", null, "Kurgusal kullanım konusu."],
+      ["Değişiklik sınırı", "İşletmeci kullanım bedelini tek taraflı değiştiremez. Yeni bedel ancak kullanıcının yazılı kabulünden sonra uygulanır.", null, "Tek taraflı ifadesi geçse de yetki açıkça reddediliyor; zor negatif örnek."],
+      ["Devam eden ücret", "Kullanıcı alana erişemese veya işletmeci alanı kapatsa bile tüm gelecek dönem ücretlerini peşinen öder. Bu ödeme yükümlülüğünün bir bitiş tarihi yoktur.", "open_ended_payment", "Hizmet alınmadan da süresiz ödeme yükümlülüğü kuruluyor."],
+      ["Envanter", "Masa ve ekipmanların mevcut durumu kullanım öncesi ortak listede kaydedilir. Kullanıcı listeye itirazını yazılı olarak ekleyebilir.", null, "İtiraz ve ortak kayıt imkanı var."],
+      ["İptal bildirimi", "İşletmeci erişimi bildirimsiz olarak aynı gün sona erdirebilir; kullanıcı ise hiçbir koşulda üyeliğini iptal edemez.", "asymmetric_termination", "Tek tarafa derhal sona erdirme yetkisi verilirken diğer tarafa çıkış tanınmıyor."],
+      ["Hasar ayrımı", "Kullanıcı, kendi neden olduğu ve birlikte belgelenen ekipman hasarından sorumludur. Olağan yıpranma bu kapsama girmez.", null, "Neden olma koşulu ve yıpranma istisnası var."],
+      ["İtiraz yasağı", "Kullanıcı işletmecinin hesapladığı her bedeli kesin kabul eder; hatalı hesaplama olsa bile hiçbir itiraz veya inceleme isteyemez.", "blanket_waiver", "Hatalı bedeller için bile itiraz ve inceleme hakkı kapatılıyor."],
+      ["Emanetler", "Bırakılan emanetler teslim listesine kaydedilir. Teslim alan görevli ve kullanıcı listeyi birlikte doğrular.", null, "Ortak doğrulama tanımlanıyor."]
+    ]
+  },
+  {
+    "id": "nda_02", "title": "Tasarım Görüşmeleri Gizlilik Metni", "type": "nda", "split": "test_candidate", "perspective": "bilgiyi alan",
+    "clauses": [
+      ["Görüşme", "Tasarımcı A ve Atölye B bir prototip görüşmesi yürütür. Metindeki bütün taraflar kurgusaldır ve belge bir eğitim verisidir.", null, "Kurgusal bağlam."],
+      ["İstisnalar", "Görüşme öncesinde kamuya açıklanmış tasarımlar gizli sayılmaz. Alıcının bağımsız geliştirdiğini kayıtlarla gösterebildiği bilgiler de kapsam dışıdır.", null, "Kamuya açık ve bağımsız geliştirme istisnaları mevcut."],
+      ["Denetim erişimi", "Paylaşan, herhangi bir zamanda alıcının tüm özel hesaplarına, kişisel yazışmalarına ve bu projeyle ilgisiz dosyalarına sınırsız erişebilir.", "unrestricted_access", "Denetim erişimi proje dışı özel hesap ve dosyalara genişletiliyor."],
+      ["Zorunlu bildirim", "Yetkili makamın zorunlu talebi halinde yalnızca gereken bilgiler açıklanır. İzin verildiği ölçüde diğer tarafa bildirim yapılır.", null, "Zorunlu açıklama için sınırlı istisna var; zor negatif örnek."],
+      ["Süre", "Gizli prototip dosyalarına ilişkin yükümlülük görüşmelerin bitiminden sonra iki yıl devam eder. Kamuya açık hale gelen bilgiler kapsamdan çıkar.", null, "Süre ve kamuya açılma istisnası belirli."],
+      ["Rekabet", "Alıcı, dünyanın hiçbir yerinde ve süresiz olarak herhangi bir tasarım işi yapamaz; bu sınırlama paylaşılan bilgilerle ilgisiz işler için de geçerlidir.", "overbroad_noncompete", "Süre, coğrafya ve faaliyet bakımından çok geniş rekabet kısıtı var."],
+      ["Çalışma dosyaları", "Paylaşan, alıcının bütün kişisel taslaklarına ve görüşmeyle ilgisiz önceden oluşturduğu arşivine bedelsiz sahip olur.", "broad_ip_transfer", "İlgisiz ve önceden oluşturulmuş çalışmalar da devre dahil ediliyor."],
+      ["Belge listesi", "Görüşmede paylaşılan dosyalar tarih ve sürüm bilgisiyle listelenir. Taraflar eksik veya yanlış kayıtları birlikte düzeltir.", null, "Karşılıklı kayıt düzeltme yolu var."]
+    ]
+  },
+  {
+    "id": "hizmet_02", "title": "İçerik Üretim Hizmeti Sözleşmesi", "type": "hizmet", "split": "test_candidate", "perspective": "hizmet sağlayıcı",
+    "clauses": [
+      ["İş", "Üretici A, Müşteri B için üç örnek tanıtım metni hazırlar. Bu belge kurgusal eğitim verisidir.", null, "İşin kapsamı belirli."],
+      ["Teslim", "Metinler kararlaştırılan dosya biçiminde teslim edilir. Teslim alındığı yazılı kayıtla doğrulanır.", null, "Teslim ve kayıt tanımlanıyor."],
+      ["Düzeltmeler", "Müşteri istediği sayıda yeni iş ve düzeltme talep edebilir; üretici bunları süre ve kapsam sınırı olmadan ücretsiz tamamlamak zorundadır.", "unbounded_scope", "Ücretsiz ek iş için sayı, süre ve kapsam sınırı yok."],
+      ["Gecikme ayrımı", "Müşterinin gerekli bilgileri geç vermesi nedeniyle oluşan gecikme üreticiye yüklenmez. Yeni teslim günü yazılı olarak birlikte belirlenir.", null, "Gecikmenin nedeni ve karşılıklı yeni tarih düzenleniyor."],
+      ["Zarar üst sınırı", "Üretici, müşterinin kendi kararlarından kaynaklansa bile bütün doğrudan ve dolaylı kayıpları hiçbir tutar sınırı olmadan karşılar.", "unlimited_liability", "Üreticinin neden olmadığı kayıplar dahil sınırsız sorumluluk var."],
+      ["Ödeme şartı", "Müşteri teslimi kabul etse dahi kendi müşterisinden tahsilat yapmadıkça üreticiye ödeme yapmaz; bekleme süresine üst sınır konulmaz.", "open_ended_payment", "Kabul edilen işin bedeli belirsiz süreyle üçüncü taraf tahsilatına bağlanıyor."],
+      ["Kaynak dosyalar", "Bu iş için hazırlanan son dosyalar ve teslim biçimi iş başlangıcında belirlenir. Önceden mevcut araçlar üreticide kalır.", null, "Önceki araçlar ayrı tutuluyor."],
+      ["İnceleme", "Müşteri inceleme notlarını tek bir yazılı listede sunar. Taraflar değişikliklerin kapsamını birlikte teyit eder.", null, "Değişiklik kapsamı ortak teyit ediliyor."]
+    ]
+  }
+]

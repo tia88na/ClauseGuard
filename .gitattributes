@@ -1,0 +1,6 @@
+# Keep generated dataset bytes and recorded checksums stable across platforms.
+data/**/*.txt text eol=lf
+data/**/*.json text eol=lf
+data/**/*.jsonl text eol=lf
+data/*.json text eol=lf
+data/**/*.pdf binary

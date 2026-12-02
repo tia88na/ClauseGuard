@@ -1,0 +1,27 @@
+Çalışma Alanı Kullanım Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Konu
+İşletmeci A, Kullanıcı B'ye belirlenen çalışma masasını kullandırır. Belge gerçek işlem için değil eğitim denemesi için yazılmıştır.
+
+Madde 2 - Değişiklik sınırı
+İşletmeci kullanım bedelini tek taraflı değiştiremez. Yeni bedel ancak kullanıcının yazılı kabulünden sonra uygulanır.
+
+Madde 3 - Devam eden ücret
+Kullanıcı alana erişemese veya işletmeci alanı kapatsa bile tüm gelecek dönem ücretlerini peşinen öder. Bu ödeme yükümlülüğünün bir bitiş tarihi yoktur.
+
+Madde 4 - Envanter
+Masa ve ekipmanların mevcut durumu kullanım öncesi ortak listede kaydedilir. Kullanıcı listeye itirazını yazılı olarak ekleyebilir.
+
+Madde 5 - İptal bildirimi
+İşletmeci erişimi bildirimsiz olarak aynı gün sona erdirebilir; kullanıcı ise hiçbir koşulda üyeliğini iptal edemez.
+
+Madde 6 - Hasar ayrımı
+Kullanıcı, kendi neden olduğu ve birlikte belgelenen ekipman hasarından sorumludur. Olağan yıpranma bu kapsama girmez.
+
+Madde 7 - İtiraz yasağı
+Kullanıcı işletmecinin hesapladığı her bedeli kesin kabul eder; hatalı hesaplama olsa bile hiçbir itiraz veya inceleme isteyemez.
+
+Madde 8 - Emanetler
+Bırakılan emanetler teslim listesine kaydedilir. Teslim alan görevli ve kullanıcı listeyi birlikte doğrular.

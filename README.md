@@ -35,6 +35,10 @@ cp .env.example .env            # then add your API key to .env
 
 ## Run
 
+The data component below is implemented. The Streamlit application and evaluation
+entry points in this project scaffold are planned integration targets and are
+not included in the data contribution yet.
+
 ```bash
 streamlit run app/app.py
 ```
@@ -60,6 +64,41 @@ ClauseGuard/
 ├── requirements.txt
 └── .env.example
 ```
+
+## Data component
+
+The data component extracts PDF/DOCX/TXT text, segments clauses, and retains
+source offsets. It includes a reproducible CUAD subset, synthetic Turkish demo
+contracts, separate draft labels, and 17 automated data tests. No LLM API call
+is made by these commands.
+
+Install only the data dependencies and process a sample contract:
+
+```bash
+pip install -r requirements-data.txt
+python data.py process data/demo_contracts/kira_01.pdf --output work/kira_01.json --language tr
+```
+
+Run the data tests:
+
+```bash
+pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+```
+
+Integrate from Python using `from data import process_document`. Preserve
+`clause_id` in model outputs and aggregate parts sharing the same clause ID.
+See [data setup and inventory](docs/data_setup.md),
+[integration contract](docs/handoff.md),
+[annotation guide](docs/annotation_guide.md), and
+[literature/data report draft](docs/report_sections.md).
+
+CUAD annotations identify clause categories and answer spans, **not risky/safe
+labels**. The Turkish risk labels are AI-authored drafts requiring independent
+human review. Keep label files and `data/demo_source.json` out of model prompts
+and retrieval indexes. Model quality and cost have not been measured by this
+data contribution. Dataset attribution and licensing are documented in
+[DATA_LICENSE.md](DATA_LICENSE.md).
 
 ## Team
 
