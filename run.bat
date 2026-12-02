@@ -1,27 +1,38 @@
 @echo off
+REM ClauseGuard - single command start. Runs the FastAPI service and the
+REM Next.js interface together. Usage: run.bat
 setlocal
-cd /d "%~dp0"
 
-echo === ClauseGuard Single-Command Launcher ===
+if not exist ".env" (
+  echo ERROR: .env not found.
+  echo Copy .env.example to .env and add your API key, then run this again.
+  exit /b 1
+)
 
 if not exist ".venv" (
-    echo [1/3] Creating Python virtual environment (.venv)...
-    python -m venv .venv
-    .venv\Scripts\pip install -r requirements.txt
+  echo Creating the Python virtual environment...
+  python -m venv .venv || exit /b 1
 )
+
+echo Installing Python dependencies...
+".venv\Scripts\python.exe" -m pip install -q -r requirements.txt || exit /b 1
 
 if not exist "frontend\node_modules" (
-    echo [2/3] Installing frontend dependencies...
-    npm install --prefix frontend
+  echo Installing frontend dependencies, this takes a few minutes...
+  pushd frontend
+  call npm install || (popd & exit /b 1)
+  popd
 )
 
-echo [3/3] Starting FastAPI (http://localhost:8000) and Next.js (http://localhost:3000)...
-start "ClauseGuard API" cmd /k ".venv\Scripts\uvicorn src.api:app --reload --port 8000"
-start "ClauseGuard Frontend" cmd /k "npm run dev --prefix frontend"
+echo.
+echo Starting the FastAPI service on http://localhost:8000
+start "ClauseGuard API" ".venv\Scripts\python.exe" -m uvicorn src.api:app --port 8000
 
+echo Waiting for the service to come up...
+timeout /t 5 /nobreak >nul
+
+echo Starting the Next.js interface on http://localhost:3000
+echo Open http://localhost:3000 in your browser. Press Ctrl+C to stop.
 echo.
-echo ClauseGuard is starting:
-echo   Frontend : http://localhost:3000
-echo   API Docs : http://localhost:8000/docs
-echo.
-endlocal
+cd frontend
+npm run dev

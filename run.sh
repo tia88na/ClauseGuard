@@ -1,45 +1,37 @@
 #!/usr/bin/env bash
-set -euo pipefail
+# ClauseGuard - single command start. Runs the FastAPI service and the
+# Next.js interface together. Usage: ./run.sh
+set -e
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT_DIR"
+if [ ! -f .env ]; then
+  echo "ERROR: .env not found."
+  echo "Copy .env.example to .env and add your API key, then run this again."
+  exit 1
+fi
 
-echo "=== ClauseGuard Single-Command Launcher ==="
-
-# 1. Python virtual environment & dependencies
-if [ ! -d ".venv" ]; then
-  echo "[1/3] Creating Python virtual environment (.venv)..."
+if [ ! -d .venv ]; then
+  echo "Creating the Python virtual environment..."
   python3 -m venv .venv
-  .venv/bin/pip install -r requirements.txt
 fi
 
-# 2. Frontend dependencies
-if [ ! -d "frontend/node_modules" ]; then
-  echo "[2/3] Installing frontend dependencies..."
-  npm install --prefix frontend
+echo "Installing Python dependencies..."
+.venv/bin/python -m pip install -q -r requirements.txt
+
+if [ ! -d frontend/node_modules ]; then
+  echo "Installing frontend dependencies, this takes a few minutes..."
+  (cd frontend && npm install)
 fi
 
-# 3. Start FastAPI backend & Next.js frontend together
-echo "[3/3] Starting FastAPI (http://localhost:8000) and Next.js (http://localhost:3000)..."
+echo
+echo "Starting the FastAPI service on http://localhost:8000"
+.venv/bin/python -m uvicorn src.api:app --port 8000 &
+API_PID=$!
+trap 'kill $API_PID 2>/dev/null' EXIT
 
-cleanup() {
-  echo ""
-  echo "Stopping ClauseGuard servers..."
-  kill "${BACKEND_PID:-}" "${FRONTEND_PID:-}" 2>/dev/null || true
-}
-trap cleanup EXIT INT TERM
+echo "Waiting for the service to come up..."
+sleep 5
 
-.venv/bin/uvicorn src.api:app --reload --port 8000 &
-BACKEND_PID=$!
-
-npm run dev --prefix frontend &
-FRONTEND_PID=$!
-
-echo ""
-echo "ClauseGuard is running:"
-echo "  Frontend : http://localhost:3000"
-echo "  API Docs : http://localhost:8000/docs"
-echo "Press Ctrl+C to stop both servers."
-echo ""
-
-wait
+echo "Starting the Next.js interface on http://localhost:3000"
+echo "Open http://localhost:3000 in your browser. Press Ctrl+C to stop."
+echo
+cd frontend && npm run dev
