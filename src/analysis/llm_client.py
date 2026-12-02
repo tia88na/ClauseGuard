@@ -116,7 +116,10 @@ class StructuredLLMClient:
         load_dotenv()
 
         resolved_provider = (provider or os.getenv("LLM_PROVIDER", "")).strip().lower()
-        gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+        gemini_key = (
+            os.getenv("GEMINI_API_KEY", "").strip()
+            or os.getenv("GOOGLE_API_KEY", "").strip()
+        )
         openai_key = os.getenv("OPENAI_API_KEY", "").strip()
 
         # Auto-detect provider: prefer Gemini (free tier) unless explicitly set to openai
