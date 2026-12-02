@@ -7,6 +7,8 @@ Allows Team Leader / Evaluation / Streamlit / CLI to run:
 
 from __future__ import annotations
 
+import sys
+
 from src.analysis.document_utils import python_index_to_utf16
 from src.analysis.schemas import ClauseGroup as AnalysisClauseGroup
 from src.analysis.two_stage import TwoStageAnalyzer
@@ -14,7 +16,21 @@ from src.pipeline import ClauseGroup, register_analyzer
 from src.schemas import ClauseRisk, Usage
 
 
-@register_analyzer("extractor_critic")
+def _register_everywhere(name: str):
+    """Register on both src.pipeline and __main__ (handles `python -m src.pipeline`)."""
+
+    def _decorator(func):
+        register_analyzer(name)(func)
+        main_mod = sys.modules.get("__main__")
+        main_reg = getattr(main_mod, "register_analyzer", None)
+        if callable(main_reg) and main_reg is not register_analyzer:
+            main_reg(name)(func)
+        return func
+
+    return _decorator
+
+
+@_register_everywhere("extractor_critic")
 def run(
     clauses: list[ClauseGroup],
     *,
