@@ -135,6 +135,11 @@ class TwoStageAnalyzer:
             step_metrics.total_tokens = (
                 step_metrics.prompt_tokens + step_metrics.completion_tokens
             )
+            step_metrics.estimated_cost_usd = estimate_cost_usd(
+                self.client.model_name,
+                step_metrics.prompt_tokens,
+                step_metrics.completion_tokens,
+            )
             return result, step_metrics
 
         # --- Stage 2: Critic ---
@@ -192,6 +197,11 @@ class TwoStageAnalyzer:
         )
         step_metrics.total_tokens = (
             step_metrics.prompt_tokens + step_metrics.completion_tokens
+        )
+        step_metrics.estimated_cost_usd = estimate_cost_usd(
+            self.client.model_name,
+            step_metrics.prompt_tokens,
+            step_metrics.completion_tokens,
         )
         return result, step_metrics
 
@@ -309,7 +319,7 @@ def main() -> None:
     parser.add_argument(
         "--model",
         default=None,
-        help="Override MODEL_NAME from .env (default: gpt-4o-mini).",
+        help="Override MODEL_NAME from .env (default: gemini-3.5-flash-lite).",
     )
     parser.add_argument(
         "--always-critic",

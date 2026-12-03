@@ -250,7 +250,7 @@ class TwoStagePipelineTests(unittest.TestCase):
         self.assertEqual(result.metrics.retry_count, 1)
         self.assertIsNotNone(result.clauses[0].evidence_span)
 
-    def test_gemini_client_defaults_and_free_tier_pricing(self) -> None:
+    def test_gemini_client_defaults_and_paid_tier_pricing(self) -> None:
         client = StructuredLLMClient(
             provider="gemini",
             api_key="test-dummy-key",
@@ -259,7 +259,9 @@ class TwoStagePipelineTests(unittest.TestCase):
         self.assertEqual(client.provider, "gemini")
         self.assertEqual(client.base_url, GEMINI_OPENAI_BASE_URL)
         self.assertEqual(client.model_name, "gemini-2.5-flash")
-        self.assertEqual(estimate_cost_usd("gemini-2.5-flash", 10000, 2000), 0.0)
+        self.assertAlmostEqual(
+            estimate_cost_usd("gemini-2.5-flash", 10000, 2000), 0.0027, places=6
+        )
 
 
 if __name__ == "__main__":

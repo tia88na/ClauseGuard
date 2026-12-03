@@ -126,7 +126,7 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
   const [engineMode, setEngineMode] = useState<EngineMode>("auto");
   const [apiKey, setApiKey] = useState("");
   const [modelName, setModelName] = useState(
-    initial.runtime.defaultModel || "gemini-3.8-flash"
+    initial.runtime.defaultModel || "gemini-3.5-flash-lite"
   );
   const [fastApiUrl, setFastApiUrl] = useState(
     initial.runtime.fastApiUrl || "http://127.0.0.1:8000"

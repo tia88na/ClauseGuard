@@ -35,14 +35,16 @@ GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/opena
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 
-# Approximate USD prices per 1M tokens (input, output).
-# Gemini free tier models default to $0.00 for local development / student demos.
+# Published paid-tier USD prices per 1M tokens (input, output).
+# Even when running on Google AI Studio free tier, we compute equivalent paid-tier
+# production cost from actual measured prompt/completion tokens (R7 requirement).
 MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
-    "gemini-3.5-flash-lite": (0.0, 0.0),
-    "gemini-2.5-flash": (0.0, 0.0),
-    "gemini-2.5-flash-lite": (0.0, 0.0),
-    "gemini-2.0-flash": (0.0, 0.0),
-    "gemini-2.0-flash-lite": (0.0, 0.0),
+    "gemini-3.8-flash": (0.15, 0.60),
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemini-2.5-flash": (0.15, 0.60),
+    "gemini-2.5-flash-lite": (0.10, 0.40),
+    "gemini-2.0-flash": (0.10, 0.40),
+    "gemini-2.0-flash-lite": (0.075, 0.30),
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-4o": (2.50, 10.00),
     "gpt-4.1-mini": (0.40, 1.60),
@@ -51,11 +53,25 @@ MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
 }
 
 
+def get_model_pricing(model_name: str) -> tuple[float, float]:
+    """Return (input_per_1m_usd, output_per_1m_usd) for a model name."""
+    if model_name in MODEL_PRICING_PER_1M:
+        return MODEL_PRICING_PER_1M[model_name]
+    lower = model_name.lower()
+    if "gemini" in lower and "lite" in lower:
+        return (0.075, 0.30)
+    if "gemini" in lower and "flash" in lower:
+        return (0.15, 0.60)
+    if "gemini" in lower and "pro" in lower:
+        return (1.25, 10.00)
+    return (0.15, 0.60)
+
+
 def estimate_cost_usd(
     model_name: str, prompt_tokens: int, completion_tokens: int
 ) -> float:
     """Estimate USD cost for a single call based on published per-1M token rates."""
-    input_rate, output_rate = MODEL_PRICING_PER_1M.get(model_name, (0.0, 0.0))
+    input_rate, output_rate = get_model_pricing(model_name)
     cost = (prompt_tokens / 1_000_000) * input_rate + (
         completion_tokens / 1_000_000
     ) * output_rate
@@ -115,12 +131,23 @@ class StructuredLLMClient:
     ) -> None:
         load_dotenv()
 
+        placeholders = {
+            "",
+            "your_api_key_here",
+            "your_gemini_api_key_here",
+            "your_openai_api_key_here",
+            "your_key",
+        }
+
+        def _clean_key(val: str | None) -> str:
+            cleaned = (val or "").strip().strip('"').strip("'")
+            return "" if cleaned.lower() in placeholders else cleaned
+
         resolved_provider = (provider or os.getenv("LLM_PROVIDER", "")).strip().lower()
-        gemini_key = (
-            os.getenv("GEMINI_API_KEY", "").strip()
-            or os.getenv("GOOGLE_API_KEY", "").strip()
+        gemini_key = _clean_key(os.getenv("GEMINI_API_KEY")) or _clean_key(
+            os.getenv("GOOGLE_API_KEY")
         )
-        openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+        openai_key = _clean_key(os.getenv("OPENAI_API_KEY"))
 
         # Auto-detect provider: prefer Gemini (free tier) unless explicitly set to openai
         if not resolved_provider:
@@ -132,10 +159,10 @@ class StructuredLLMClient:
         self.provider = resolved_provider
 
         if self.provider == "gemini":
-            resolved_key = api_key or gemini_key
-            if not resolved_key or resolved_key == "your_gemini_api_key_here":
+            resolved_key = _clean_key(api_key) or gemini_key
+            if not resolved_key:
                 raise ValueError(
-                    "GEMINI_API_KEY is not set. Get a free key from "
+                    "GEMINI_API_KEY / GOOGLE_API_KEY is not set. Get a free key from "
                     "https://aistudio.google.com/apikey and add it to your .env file."
                 )
             resolved_base_url = base_url or os.getenv(
@@ -144,11 +171,11 @@ class StructuredLLMClient:
             self.model_name = (
                 model_name or os.getenv("MODEL_NAME") or DEFAULT_GEMINI_MODEL
             )
-            # Gentle pacing for Gemini free tier RPM limits (configurable via env)
-            default_interval = float(os.getenv("GEMINI_MIN_INTERVAL_SECONDS", "1.0"))
+            # Optimal pacing for Gemini free tier (~10-12 RPM, avoids 429; configurable via env)
+            default_interval = float(os.getenv("GEMINI_MIN_INTERVAL_SECONDS", "4.0"))
         elif self.provider == "openai":
-            resolved_key = api_key or openai_key
-            if not resolved_key or resolved_key == "your_api_key_here":
+            resolved_key = _clean_key(api_key) or openai_key
+            if not resolved_key:
                 raise ValueError(
                     "OPENAI_API_KEY is not set. Add it to your .env file or switch "
                     "LLM_PROVIDER=gemini for the free tier."

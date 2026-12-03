@@ -1,159 +1,160 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1420" viewBox="0 0 1180 1420" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="1520" viewBox="0 0 1260 1520" font-family="Helvetica, Arial, sans-serif">
 <defs>
-<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-<path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
-<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-<path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
 </defs>
-<rect width="1180" height="1420" fill="#ffffff"/>
+<rect width="1260" height="1520" fill="#ffffff"/>
 
 <text x="40" y="44" font-size="25" font-weight="bold" fill="#0f172a">ClauseGuard — Technical Architecture</text>
 <text x="40" y="70" font-size="13.5" fill="#475569">Contract risk analysis with clause-level evidence. Arrows show the data flow from user input to displayed output.</text>
 
-<!-- LOCAL LANE -->
-<rect x="32" y="92" width="736" height="1182" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="50" y="117" font-size="12.5" font-weight="bold" fill="#64748b" letter-spacing="1.2">RUNS LOCALLY — TEAM MACHINE (PYTHON 3.10+)</text>
+<rect x="32" y="92" width="786" height="1206" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="50" y="117" font-size="12.5" font-weight="bold" fill="#64748b" letter-spacing="1.2">RUNS LOCALLY — TEAM MACHINE</text>
 
-<!-- EXTERNAL LANE -->
-<rect x="800" y="92" width="348" height="1182" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
-<text x="818" y="117" font-size="12.5" font-weight="bold" fill="#b45309" letter-spacing="1.2">EXTERNAL SERVICE</text>
+<rect x="850" y="92" width="376" height="1206" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+<text x="868" y="117" font-size="12.5" font-weight="bold" fill="#b45309" letter-spacing="1.2">EXTERNAL SERVICE</text>
 
 <!-- 1 input -->
-<rect x="56" y="136" width="688" height="62" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
-<text x="76" y="162" font-size="15" font-weight="bold" fill="#0c4a6e">1 · User input — contract file (PDF / DOCX / UTF-8 TXT)</text>
-<text x="76" y="183" font-size="12.5" fill="#075985">Tenant, freelancer or small-business owner. Party perspective selected (kiracı / bilgiyi alan / müşteri / hizmet sağlayıcı).</text>
+<rect x="56" y="136" width="738" height="60" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="76" y="161" font-size="15" font-weight="bold" fill="#0c4a6e">1 · User input — contract file (PDF / DOCX / UTF-8 TXT)</text>
+<text x="76" y="182" font-size="12.5" fill="#075985">Tenant, freelancer or small-business owner. Reviewing party selected: Tenant / Client / Receiving Party / Service Provider.</text>
 
-<line x1="400" y1="198" x2="400" y2="222" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="425" y1="196" x2="425" y2="220" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
 
-<!-- 2 UI -->
-<rect x="56" y="224" width="688" height="60" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-<text x="76" y="249" font-size="15" font-weight="bold" fill="#0f172a">2 · Streamlit interface</text>
-<text x="76" y="269" font-size="12.5" fill="#475569">app/app.py — upload, perspective and method selection, result rendering</text>
-<text x="724" y="249" font-size="11.5" fill="#64748b" text-anchor="end">Frontend / UI Developer</text>
+<!-- 2 Next.js -->
+<rect x="56" y="222" width="738" height="86" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="76" y="247" font-size="15" font-weight="bold" fill="#0f172a">2 · Next.js interface — localhost:3000</text>
+<text x="76" y="267" font-size="12.5" fill="#475569">frontend/src/components/ — upload, method tabs, clause highlighting, risk cards, redline counter-proposal</text>
+<text x="76" y="286" font-size="12.5" fill="#475569">frontend/src/app/api/ route handlers → frontend/src/lib/server/fastapi-bridge.ts</text>
+<text x="76" y="302" font-size="12.5" fill="#1e293b">Highlighting uses raw_text.slice(utf16_start, utf16_end)</text>
+<text x="774" y="247" font-size="11.5" fill="#64748b" text-anchor="end">Frontend / UI Developer</text>
 
-<line x1="400" y1="284" x2="400" y2="308" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="425" y1="308" x2="425" y2="332" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
 
-<!-- 3 data -->
-<rect x="56" y="310" width="688" height="112" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-<text x="76" y="335" font-size="15" font-weight="bold" fill="#0f172a">3 · Data layer</text>
-<text x="76" y="355" font-size="12.5" fill="#475569">data.py → src/data/processing.py</text>
-<text x="76" y="376" font-size="12.5" fill="#475569">Text extraction (pypdf / python-docx) → Unicode and whitespace normalization →</text>
-<text x="76" y="395" font-size="12.5" fill="#475569">clause segmentation (heading-based, paragraph fallback) → end-exclusive character offsets</text>
-<text x="76" y="414" font-size="12.5" fill="#1e293b">Output: raw_text, normalized_text, clauses[] with clause_id, chunk_id, char_start, char_end, warnings</text>
-<text x="724" y="335" font-size="11.5" fill="#64748b" text-anchor="end">Data Engineer</text>
+<!-- 3 FastAPI -->
+<rect x="56" y="334" width="738" height="84" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="76" y="359" font-size="15" font-weight="bold" fill="#0f172a">3 · FastAPI bridge — localhost:8000</text>
+<text x="76" y="379" font-size="12.5" fill="#475569">src/api.py — /health, /api/categories, /api/demo-contracts, /api/analyze-text, /api/analyze-file,</text>
+<text x="76" y="396" font-size="12.5" fill="#475569">/api/analyze-demo/{dataset_id}. CORS limited to localhost:3000.</text>
+<text x="76" y="413" font-size="12.5" fill="#1e293b">If this service is unreachable the interface falls back to a simulated result, labelled Simulation.</text>
+<text x="774" y="359" font-size="11.5" fill="#64748b" text-anchor="end">AI / LLM Engineer</text>
 
-<line x1="400" y1="422" x2="400" y2="446" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="425" y1="418" x2="425" y2="442" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
 
-<!-- 4 orchestration -->
-<rect x="56" y="448" width="688" height="88" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
-<text x="76" y="473" font-size="15" font-weight="bold" fill="#1e1b4b">4 · Orchestration</text>
-<text x="76" y="493" font-size="12.5" fill="#3730a3">src/pipeline.py — analyze_contract()</text>
-<text x="76" y="513" font-size="12.5" fill="#3730a3">group_clauses(): rejoins split parts sharing a clause_id, excludes the preamble,</text>
-<text x="76" y="529" font-size="12.5" fill="#3730a3">dispatches to one registered analysis method, measures latency</text>
-<text x="724" y="473" font-size="11.5" fill="#4338ca" text-anchor="end">Team Leader / Integration</text>
+<!-- 4 data -->
+<rect x="56" y="444" width="738" height="92" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="76" y="469" font-size="15" font-weight="bold" fill="#0f172a">4 · Data layer</text>
+<text x="76" y="489" font-size="12.5" fill="#475569">data.py → src/data/processing.py — text extraction (pypdf / python-docx), Unicode and whitespace</text>
+<text x="76" y="506" font-size="12.5" fill="#475569">normalization, clause segmentation (heading-based, paragraph fallback), end-exclusive offsets</text>
+<text x="76" y="525" font-size="12.5" fill="#1e293b">Output: raw_text, normalized_text, clauses[] with clause_id, chunk_id, char_start, char_end, warnings</text>
+<text x="774" y="469" font-size="11.5" fill="#64748b" text-anchor="end">Data Engineer</text>
 
-<line x1="400" y1="536" x2="400" y2="560" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="425" y1="536" x2="425" y2="560" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
 
-<!-- 5 methods -->
-<rect x="56" y="562" width="688" height="182" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-<text x="76" y="587" font-size="15" font-weight="bold" fill="#0f172a">5 &#183; Analysis methods &#8212; src/analysis/</text>
-<text x="76" y="609" font-size="11.5" fill="#64748b">Exactly one method runs per request</text>
-<text x="724" y="609" font-size="11.5" fill="#64748b" text-anchor="end">A, B: Evaluation &amp; Testing &#183; C: AI / LLM Engineer</text>
+<!-- 5 orchestration -->
+<rect x="56" y="562" width="738" height="84" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+<text x="76" y="587" font-size="15" font-weight="bold" fill="#1e1b4b">5 · Orchestration and shared contract</text>
+<text x="76" y="607" font-size="12.5" fill="#3730a3">src/pipeline.py — analyze_contract(), group_clauses(), analyzer registry, latency measurement</text>
+<text x="76" y="624" font-size="12.5" fill="#3730a3">src/schemas.py — shared ClauseRisk / AnalysisResult / Usage contract</text>
+<text x="76" y="641" font-size="12.5" fill="#3730a3">Split clause parts are rejoined by clause_id; the preamble is kept as context, not scored</text>
+<text x="774" y="587" font-size="11.5" fill="#4338ca" text-anchor="end">Team Leader / Project Manager</text>
 
-<rect x="76" y="620" width="208" height="112" rx="6" fill="#f1f5f9" stroke="#64748b"/>
-<text x="90" y="643" font-size="13.5" font-weight="bold" fill="#0f172a">A &#183; Single prompt</text>
-<text x="90" y="664" font-size="11.5" fill="#475569">Whole contract sent in</text>
-<text x="90" y="681" font-size="11.5" fill="#475569">one prompt</text>
-<text x="90" y="704" font-size="11.5" fill="#64748b">Baseline</text>
-<text x="90" y="722" font-size="11.5" fill="#64748b">1 model call</text>
+<line x1="425" y1="646" x2="425" y2="670" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
 
-<rect x="296" y="620" width="208" height="112" rx="6" fill="#f1f5f9" stroke="#64748b"/>
-<text x="310" y="643" font-size="13.5" font-weight="bold" fill="#0f172a">B &#183; Chunked + checklist</text>
-<text x="310" y="664" font-size="11.5" fill="#475569">Clause by clause, guided</text>
-<text x="310" y="681" font-size="11.5" fill="#475569">by a risk checklist</text>
-<text x="310" y="704" font-size="11.5" fill="#64748b">Baseline</text>
-<text x="310" y="722" font-size="11.5" fill="#64748b">1 call per clause</text>
+<!-- 6 methods -->
+<rect x="56" y="672" width="738" height="186" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="76" y="697" font-size="15" font-weight="bold" fill="#0f172a">6 · Analysis methods — src/analysis/</text>
+<text x="774" y="697" font-size="11.5" fill="#64748b" text-anchor="end">A, B: Evaluation &amp; Testing · C: AI / LLM Engineer</text>
+<text x="76" y="719" font-size="11.5" fill="#64748b">Exactly one method runs per request. All three share the model, the clause ids and the perspective.</text>
 
-<rect x="516" y="620" width="208" height="112" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
-<text x="530" y="643" font-size="13.5" font-weight="bold" fill="#14532d">C &#183; Extractor + Critic</text>
-<text x="530" y="664" font-size="11.5" fill="#166534">Extract candidates, then</text>
-<text x="530" y="681" font-size="11.5" fill="#166534">verify and revise them</text>
-<text x="530" y="704" font-size="11.5" fill="#15803d">Selected approach</text>
-<text x="530" y="722" font-size="11.5" fill="#15803d">2 stages, 2 calls per clause</text>
+<rect x="76" y="730" width="222" height="112" rx="6" fill="#fafafa" stroke="#94a3b8" stroke-dasharray="5 4"/>
+<text x="90" y="753" font-size="13.5" font-weight="bold" fill="#334155">A · Single prompt</text>
+<text x="90" y="774" font-size="11.5" fill="#64748b">Whole contract in one</text>
+<text x="90" y="791" font-size="11.5" fill="#64748b">prompt · baseline</text>
+<text x="90" y="815" font-size="11.5" font-weight="bold" fill="#b45309">Not implemented yet</text>
+<text x="90" y="832" font-size="11.5" fill="#92400e">in Python</text>
 
-<!-- arrows to model -->
-<path d="M744 676 L900 676 L900 700" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#ao)"/>
-<text x="770" y="668" font-size="11.5" fill="#b45309">clause text + perspective</text>
-<path d="M974 700 L974 676 L1130 676 L1130 790 L400 790 L400 812" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#ao)"/>
-<text x="1000" y="668" font-size="11.5" fill="#b45309">JSON</text>
+<rect x="310" y="730" width="222" height="112" rx="6" fill="#fafafa" stroke="#94a3b8" stroke-dasharray="5 4"/>
+<text x="324" y="753" font-size="13.5" font-weight="bold" fill="#334155">B · Chunked + checklist</text>
+<text x="324" y="774" font-size="11.5" fill="#64748b">Clause by clause, guided</text>
+<text x="324" y="791" font-size="11.5" fill="#64748b">by a risk checklist</text>
+<text x="324" y="815" font-size="11.5" font-weight="bold" fill="#b45309">Not implemented yet</text>
+<text x="324" y="832" font-size="11.5" fill="#92400e">in Python</text>
+
+<rect x="544" y="730" width="230" height="112" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+<text x="558" y="753" font-size="13.5" font-weight="bold" fill="#14532d">C · Extractor + Critic</text>
+<text x="558" y="774" font-size="11.5" fill="#166534">src/analysis/two_stage.py</text>
+<text x="558" y="791" font-size="11.5" fill="#166534">Stage 1 recall, Stage 2 precision;</text>
+<text x="558" y="808" font-size="11.5" fill="#166534">safe clauses skip Stage 2</text>
+<text x="558" y="832" font-size="11.5" font-weight="bold" fill="#15803d">Implemented · selected approach</text>
+
+<path d="M794 786 L940 786 L940 826" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#ao)"/>
+<text x="814" y="778" font-size="11.5" fill="#b45309">clause + perspective</text>
+<path d="M1038 826 L1038 786 L1200 786 L1200 906 L425 906 L425 930" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#ao)"/>
+<text x="1060" y="778" font-size="11.5" fill="#b45309">JSON</text>
 
 <!-- model box -->
-<rect x="824" y="700" width="300" height="150" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
-<text x="844" y="726" font-size="15" font-weight="bold" fill="#7c2d12">Gemini 3.8 Flash</text>
-<text x="844" y="748" font-size="12.5" fill="#92400e">Provider: Google (commercial API)</text>
-<text x="844" y="767" font-size="12.5" fill="#92400e">Client: google-genai 3.6.1</text>
-<text x="844" y="786" font-size="12.5" fill="#92400e">Tier: free tier, daily request cap</text>
-<text x="844" y="805" font-size="12.5" fill="#92400e">Weights and numeric precision are</text>
-<text x="844" y="821" font-size="12.5" fill="#92400e">not disclosed by the provider</text>
-<text x="844" y="840" font-size="12.5" fill="#92400e">Key from .env, never committed</text>
+<rect x="872" y="826" width="332" height="164" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+<text x="892" y="852" font-size="15" font-weight="bold" fill="#7c2d12">Gemini 3.5 Flash-Lite</text>
+<text x="892" y="874" font-size="12.5" fill="#92400e">Provider: Google (commercial API)</text>
+<text x="892" y="893" font-size="12.5" fill="#92400e">Free tier, daily request cap</text>
+<text x="892" y="912" font-size="12.5" fill="#92400e">Called through the OpenAI-compatible</text>
+<text x="892" y="928" font-size="12.5" fill="#92400e">endpoint with the openai client 1.57.0</text>
+<text x="892" y="950" font-size="12.5" fill="#92400e">Weights and numeric precision are not</text>
+<text x="892" y="966" font-size="12.5" fill="#92400e">disclosed by the provider</text>
+<text x="892" y="984" font-size="12.5" fill="#92400e">Key from .env, never committed</text>
 
-<text x="824" y="884" font-size="11.5" fill="#b45309">The model call is the only step that</text>
-<text x="824" y="901" font-size="11.5" fill="#b45309">leaves the local machine. Contract text</text>
-<text x="824" y="918" font-size="11.5" fill="#b45309">is sent to the provider; label files are</text>
-<text x="824" y="935" font-size="11.5" fill="#b45309">never included in a prompt.</text>
+<text x="872" y="1022" font-size="11.5" fill="#b45309">The model call is the only step that leaves</text>
+<text x="872" y="1039" font-size="11.5" fill="#b45309">the local machine. Contract text is sent to</text>
+<text x="872" y="1056" font-size="11.5" fill="#b45309">the provider; label files are never included</text>
+<text x="872" y="1073" font-size="11.5" fill="#b45309">in a prompt.</text>
 
-<!-- 6 schema -->
-<rect x="56" y="814" width="688" height="84" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-<text x="76" y="839" font-size="15" font-weight="bold" fill="#0f172a">6 · Schema validation and retry</text>
-<text x="76" y="859" font-size="12.5" fill="#475569">src/schemas.py — Pydantic ClauseRisk / AnalysisResult / Usage</text>
-<text x="76" y="878" font-size="12.5" fill="#475569">Malformed model output is re-requested (bounded retries); unknown clause_id values are dropped</text>
-<text x="724" y="839" font-size="11.5" fill="#64748b" text-anchor="end">AI / LLM Engineer</text>
+<!-- 7 schema -->
+<rect x="56" y="932" width="738" height="84" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="76" y="957" font-size="15" font-weight="bold" fill="#0f172a">7 · Schema validation and retry</text>
+<text x="76" y="977" font-size="12.5" fill="#475569">src/analysis/schemas.py — Pydantic models with cross-field validators (12-category taxonomy enforced)</text>
+<text x="76" y="994" font-size="12.5" fill="#475569">src/analysis/llm_client.py — exponential backoff for transient API errors;</text>
+<text x="76" y="1011" font-size="12.5" fill="#475569">self-correction retry when validation or quote grounding fails</text>
+<text x="774" y="957" font-size="11.5" fill="#64748b" text-anchor="end">AI / LLM Engineer</text>
 
-<line x1="400" y1="898" x2="400" y2="922" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="425" y1="1016" x2="425" y2="1040" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
 
-<!-- 7 evidence -->
-<rect x="56" y="924" width="688" height="80" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
-<text x="76" y="949" font-size="15" font-weight="bold" fill="#1e1b4b">7 · Evidence check</text>
-<text x="76" y="969" font-size="12.5" fill="#3730a3">src/pipeline.py — check_evidence()</text>
-<text x="76" y="988" font-size="12.5" fill="#3730a3">Each quote is searched in the source text; quotes that cannot be found are flagged, not silently shown</text>
-<text x="724" y="949" font-size="11.5" fill="#4338ca" text-anchor="end">Team Leader / Integration</text>
+<!-- 8 evidence -->
+<rect x="56" y="1042" width="738" height="80" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+<text x="76" y="1067" font-size="15" font-weight="bold" fill="#1e1b4b">8 · Evidence grounding</text>
+<text x="76" y="1087" font-size="12.5" fill="#3730a3">src/analysis/document_utils.py — each quote is located in raw_text (exact, then whitespace-tolerant)</text>
+<text x="76" y="1106" font-size="12.5" fill="#3730a3">Offsets are computed by code, never taken from the model; both Python and UTF-16 indices are returned</text>
 
-<line x1="400" y1="1004" x2="400" y2="1028" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="425" y1="1122" x2="425" y2="1146" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
 
-<!-- 8 output -->
-<rect x="56" y="1030" width="688" height="82" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
-<text x="76" y="1055" font-size="15" font-weight="bold" fill="#0c4a6e">8 · Output — risk cards in the interface</text>
-<text x="76" y="1075" font-size="12.5" fill="#075985">Per clause: risk category, plain-language explanation, safer alternative wording, measured latency and cost</text>
-<text x="76" y="1094" font-size="12.5" fill="#075985">Source clause highlighted using raw_text[char_start:char_end]</text>
+<!-- 9 output -->
+<rect x="56" y="1148" width="738" height="82" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="76" y="1173" font-size="15" font-weight="bold" fill="#0c4a6e">9 · Output — risk cards in the interface</text>
+<text x="76" y="1193" font-size="12.5" fill="#075985">Per clause: category, severity, plain-Turkish explanation, safer alternative wording, critic verdict</text>
+<text x="76" y="1212" font-size="12.5" fill="#075985">Source clause highlighted in the document pane; measured latency and token usage shown per run</text>
 
-<!-- 9 eval -->
-<rect x="56" y="1134" width="688" height="122" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="76" y="1159" font-size="15" font-weight="bold" fill="#7f1d1d">9 · Offline evaluation (not part of the live request path)</text>
-<text x="76" y="1179" font-size="12.5" fill="#991b1b">src/eval/ — runs all three methods over the test set and compares them</text>
-<text x="76" y="1199" font-size="12.5" fill="#991b1b">Clause-level Precision / Recall / F1, false-positive rate, latency, cost per contract</text>
-<text x="76" y="1219" font-size="12.5" fill="#991b1b">Reads data/labels/ only at evaluation time — labels are never placed in a prompt</text>
-<text x="76" y="1241" font-size="12.5" fill="#7f1d1d">CUAD extraction and Turkish risk detection are measured and reported separately</text>
-<text x="724" y="1159" font-size="11.5" fill="#b91c1c" text-anchor="end">Evaluation &amp; Testing</text>
+<!-- 10 eval -->
+<rect x="56" y="1252" width="738" height="30" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="76" y="1272" font-size="13.5" font-weight="bold" fill="#7f1d1d">10 · Offline evaluation — src/eval/ · not implemented yet · Evaluation &amp; Testing</text>
 
 <!-- datasets -->
-<rect x="824" y="976" width="300" height="200" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-<text x="844" y="1002" font-size="14" font-weight="bold" fill="#0f172a">Datasets (local, in repo)</text>
-<text x="844" y="1026" font-size="12" fill="#475569">data/cuad/ — 20 English contract</text>
-<text x="844" y="1042" font-size="12" fill="#475569">contexts, 820 QA records, seed 42</text>
-<text x="844" y="1058" font-size="12" fill="#64748b">Extraction categories, not risk labels</text>
-<text x="844" y="1084" font-size="12" fill="#475569">data/demo_contracts/ — 6 synthetic</text>
-<text x="844" y="1100" font-size="12" fill="#475569">Turkish contracts (rental, NDA, service)</text>
-<text x="844" y="1122" font-size="12" fill="#475569">data/labels/ — 48 draft clause labels,</text>
-<text x="844" y="1138" font-size="12" fill="#475569">18 planted risks</text>
-<text x="844" y="1160" font-size="12" fill="#64748b">AI-authored; independent human review</text>
-<text x="844" y="1172" font-size="12" fill="#64748b">required before final evaluation</text>
+<rect x="872" y="1098" width="332" height="184" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="892" y="1124" font-size="14" font-weight="bold" fill="#0f172a">Datasets and tests (local, in repo)</text>
+<text x="892" y="1148" font-size="12" fill="#475569">data/cuad/ — 20 English contract contexts,</text>
+<text x="892" y="1164" font-size="12" fill="#475569">820 QA records, seed 42</text>
+<text x="892" y="1180" font-size="12" fill="#64748b">Extraction categories, not risk labels</text>
+<text x="892" y="1204" font-size="12" fill="#475569">data/demo_contracts/ — 6 synthetic Turkish</text>
+<text x="892" y="1220" font-size="12" fill="#475569">contracts (rental, NDA, service)</text>
+<text x="892" y="1242" font-size="12" fill="#475569">data/labels/ — 48 clause labels, 18 planted</text>
+<text x="892" y="1258" font-size="12" fill="#64748b">AI-authored; independent human review pending</text>
+<text x="892" y="1276" font-size="12" fill="#475569">tests/ — 34 automated tests</text>
 
-<path d="M824 1195 L790 1195" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
-<path d="M824 1176 L824 1195" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
-<path d="M790 1195 L744 1195" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<path d="M872 1267 L794 1267" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ar)"/>
 
 <!-- footer -->
-<text x="40" y="1312" font-size="12.5" fill="#475569">Components 1–8 run on the team's own machine; step 9 is an offline batch. The only external dependency is the Gemini API call in step 5.</text>
-<text x="40" y="1334" font-size="12.5" fill="#475569">All three analysis methods use the same model, the same clause identifiers and the same perspective, so the comparison isolates the method.</text>
-<text x="40" y="1356" font-size="12.5" fill="#475569">Repository: github.com/tia88na/ClauseGuard · SWE015 Introduction to Large Language Models, Final Project</text>
+<text x="40" y="1340" font-size="12.5" fill="#475569">Steps 1-9 run on the team's own machine across two local servers (Next.js on 3000, FastAPI on 8000); step 10 is an offline batch.</text>
+<text x="40" y="1362" font-size="12.5" fill="#475569">The only external dependency is the model call in step 6. Methods A and B exist as planned baselines and are not yet implemented in Python.</text>
+<text x="40" y="1384" font-size="12.5" fill="#475569">Measured on kira_01 (8 clauses, tenant perspective): 3 of 3 planted risks detected, 0 false positives, 100% of quotes grounded, 11.9 s end to end.</text>
+<text x="40" y="1406" font-size="12.5" fill="#475569">Repository: github.com/tia88na/ClauseGuard · SWE015 Introduction to Large Language Models, Final Project</text>
 </svg>

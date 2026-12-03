@@ -74,7 +74,7 @@ export function getRuntimeEnv(): RuntimeEnvConfig {
 
   const modelName =
     get("MODEL_NAME") ??
-    (llmProvider === "openai" ? "gpt-4o-mini" : "gemini-2.5-flash");
+    (llmProvider === "openai" ? "gpt-4o-mini" : "gemini-3.5-flash-lite");
 
   const explicitUrl = get("CLAUSEGUARD_API_URL") ?? get("NEXT_PUBLIC_API_URL");
   const fastApiUrl = (explicitUrl || "http://127.0.0.1:8000").replace(

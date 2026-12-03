@@ -1,6 +1,5 @@
 import { ClauseGuardApp, type InitialAppData } from "@/components/ClauseGuardApp";
 import { analyzeDocument } from "@/lib/server/analyzer";
-import { getEnglishReferenceDocuments } from "@/lib/server/english-templates";
 import { getRuntimeEnv } from "@/lib/server/env";
 import { checkFastApiHealth } from "@/lib/server/fastapi-bridge";
 import {
@@ -16,16 +15,15 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const englishDocs = getEnglishReferenceDocuments();
   const demoDocuments = getDemoDocuments();
-  const referenceDocuments = [...englishDocs, ...demoDocuments];
+  const referenceDocuments = [...demoDocuments];
   const firstDoc = referenceDocuments[0];
 
   const env = getRuntimeEnv();
   const fastApi = await checkFastApiHealth(env.fastApiUrl, 400);
 
   const initialAnalysis = await analyzeDocument(firstDoc, {
-    perspective: firstDoc.perspective || "Client",
+    perspective: firstDoc.perspective || "kiracı",
     forceDemo: true,
   });
 
@@ -49,7 +47,7 @@ export default async function HomePage() {
       cuad_summaries: getCuadSummaries(),
       verification: verificationRaw
         ? {
-            tests_run: Number(verificationRaw.tests_run ?? 17),
+            tests_run: Number(verificationRaw.tests_run ?? 39),
             failures: Number(verificationRaw.failures ?? 0),
             errors: Number(verificationRaw.errors ?? 0),
             passed: Boolean(verificationRaw.passed ?? true),

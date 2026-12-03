@@ -321,7 +321,7 @@ export function MethodComparisonLab({
             </h2>
           </div>
           <span className="font-mono text-xs text-[var(--text-muted)]">
-            Profile: gpt-4o-mini ($0.15/1M in · $0.60/1M out)
+            Profile: gemini-3.5-flash-lite ($0.075/1M in · $0.30/1M out)
           </span>
         </div>
 

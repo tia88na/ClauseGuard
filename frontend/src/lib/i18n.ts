@@ -32,7 +32,7 @@ export const COPY = {
       kpiPipelines: "Auditing Architectures",
       kpiPipelinesSub: "Single Prompt • Checklist • Critic",
       kpiIntegrity: "Schema Verification",
-      kpiIntegritySub: "17/17 Automated Data Checks",
+      kpiIntegritySub: "39/39 Automated Tests Passing",
       portfolioTitle: "Active Legal Matter Portfolio",
       portfolioSubtitle:
         "Select any contract from the repository corpus or ingest an external agreement to launch immediate multi-method auditing.",
@@ -134,7 +134,7 @@ export const COPY = {
       kpiPipelines: "Denetim Mimarisi",
       kpiPipelinesSub: "Tek Prompt • Kontrol • Eleştirmen",
       kpiIntegrity: "Şema Doğrulama",
-      kpiIntegritySub: "17/17 Otomatik Veri Testi",
+      kpiIntegritySub: "39/39 Otomatik Test Geçti",
       portfolioTitle: "Aktif Sözleşme Portföyü",
       portfolioSubtitle:
         "Depodaki kanonik sözleşmelerden birini seçin veya yeni bir belge yükleyerek çok yöntemli risk denetimini başlatın.",

@@ -19,6 +19,8 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from src.analysis import create_analyzer
+from src.analysis.llm_client import MODEL_PRICING_PER_1M
 from src.analysis.schemas import (
     RISK_CATEGORY_DESCRIPTIONS,
     AnalysisMethod,
@@ -31,6 +33,7 @@ from src.data.processing import process_document, process_text
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_MANIFEST_PATH = ROOT / "data" / "demo_manifest.json"
 PROCESSED_DIR = ROOT / "data" / "processed"
+EVAL_RESULTS_PATH = ROOT / "data" / "eval_results.json"
 ALLOWED_UPLOAD_EXTENSIONS = {".pdf", ".docx", ".txt"}
 
 
@@ -125,12 +128,59 @@ def get_demo_contract(dataset_id: str) -> dict[str, Any]:
     return json.loads(target.read_text(encoding="utf-8"))
 
 
+def _run_with_method(
+    analyzer: TwoStageAnalyzer,
+    document: dict[str, Any],
+    *,
+    perspective: str,
+    method: AnalysisMethod,
+    always_run_critic: bool = False,
+) -> DocumentAnalysisResult:
+    if method == AnalysisMethod.TWO_STAGE_EXTRACTOR_CRITIC:
+        analyzer.always_run_critic = always_run_critic
+        return analyzer.analyze_document(
+            document,
+            perspective=perspective,
+            include_raw_text=True,
+        )
+    runner = create_analyzer(method=method, client=analyzer.client)
+    return runner.analyze_document(
+        document,
+        perspective=perspective,
+        include_raw_text=True,
+    )
+
+
+@app.get("/api/pricing")
+def get_pricing() -> dict[str, dict[str, float]]:
+    """Return published paid-tier per-1M token USD pricing used for R7 cost estimation."""
+    return {
+        model: {"input_per_1m_usd": inp, "output_per_1m_usd": out}
+        for model, (inp, out) in MODEL_PRICING_PER_1M.items()
+    }
+
+
+@app.get("/api/eval-results")
+def get_eval_results() -> dict[str, Any]:
+    """Return the latest measured evaluation report produced by src/eval/run_eval.py."""
+    if not EVAL_RESULTS_PATH.exists():
+        return {
+            "available": False,
+            "message": (
+                "Henüz canlı değerlendirme koşulmadı. Çalıştırmak için: "
+                "python -m src.eval.run_eval --methods single_prompt chunked_checklist two_stage_extractor_critic"
+            ),
+        }
+    data = json.loads(EVAL_RESULTS_PATH.read_text(encoding="utf-8"))
+    return {"available": True, **data}
+
+
 @app.post("/api/analyze-text", response_model=DocumentAnalysisResult)
 def analyze_text_endpoint(
     payload: AnalyzeTextRequest,
     analyzer: TwoStageAnalyzer = Depends(get_analyzer),
 ) -> DocumentAnalysisResult:
-    """Segment pasted contract text and run the two-stage risk analysis pipeline."""
+    """Segment pasted contract text and run the selected analysis method (A, B, or C)."""
     try:
         document = process_text(
             payload.text,
@@ -140,12 +190,13 @@ def analyze_text_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    analyzer.always_run_critic = payload.always_run_critic
     try:
-        return analyzer.analyze_document(
+        return _run_with_method(
+            analyzer,
             document,
             perspective=payload.perspective,
-            include_raw_text=True,
+            method=payload.method,
+            always_run_critic=payload.always_run_critic,
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {exc}") from exc
@@ -156,6 +207,7 @@ async def analyze_file_endpoint(
     file: UploadFile = File(...),
     perspective: str = Form("kiracı"),
     language: str = Form("tr"),
+    method: AnalysisMethod = Form(AnalysisMethod.TWO_STAGE_EXTRACTOR_CRITIC),
     always_run_critic: bool = Form(False),
     analyzer: TwoStageAnalyzer = Depends(get_analyzer),
 ) -> DocumentAnalysisResult:
@@ -186,12 +238,13 @@ async def analyze_file_endpoint(
         if tmp_path is not None and tmp_path.exists():
             tmp_path.unlink(missing_ok=True)
 
-    analyzer.always_run_critic = always_run_critic
     try:
-        return analyzer.analyze_document(
+        return _run_with_method(
+            analyzer,
             document,
             perspective=perspective,
-            include_raw_text=True,
+            method=method,
+            always_run_critic=always_run_critic,
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {exc}") from exc
@@ -201,10 +254,11 @@ async def analyze_file_endpoint(
 def analyze_demo_endpoint(
     dataset_id: str,
     perspective: str | None = None,
+    method: AnalysisMethod = AnalysisMethod.TWO_STAGE_EXTRACTOR_CRITIC,
     always_run_critic: bool = False,
     analyzer: TwoStageAnalyzer = Depends(get_analyzer),
 ) -> DocumentAnalysisResult:
-    """Run two-stage analysis on a bundled processed demo contract (e.g. kira_01)."""
+    """Run analysis (Method A, B, or C) on a bundled processed demo contract (e.g. kira_01)."""
     document = get_demo_contract(dataset_id)
     resolved_perspective = perspective
     if not resolved_perspective:
@@ -214,12 +268,13 @@ def analyze_demo_endpoint(
                 break
     resolved_perspective = resolved_perspective or "kiracı"
 
-    analyzer.always_run_critic = always_run_critic
     try:
-        return analyzer.analyze_document(
+        return _run_with_method(
+            analyzer,
             document,
             perspective=resolved_perspective,
-            include_raw_text=True,
+            method=method,
+            always_run_critic=always_run_critic,
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {exc}") from exc

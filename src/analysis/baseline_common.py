@@ -71,3 +71,81 @@ def make_usage(model_name: str, prompt_tokens: int, completion_tokens: int, retr
         model_name=model_name,
         retries=retries,
     )
+
+
+# --- Class interface used by src/api.py and src/analysis/__init__.py -------------------
+# The API calls analyzer.analyze_document(document, perspective=..., include_raw_text=...)
+# and expects a DocumentAnalysisResult. These helpers run a baseline's own analyze()
+# and convert its verdicts to that format; the method logic itself is unchanged.
+
+
+def build_document_result(document, *, perspective, method, client, analyze_fn,
+                          include_raw_text=True):
+    """Run analyze_fn(clauses, document_context) and return a DocumentAnalysisResult.
+
+    analyze_fn returns (list[ClauseRisk], Usage, number_of_llm_calls).
+    """
+    import time
+
+    from src.analysis.document_utils import group_clauses, verify_and_locate_quote
+    from src.analysis.schemas import (
+        AnalysisMetrics,
+        ClauseRiskResult,
+        DocumentAnalysisResult,
+        Severity,
+    )
+
+    start = time.perf_counter()
+    raw_text = document.get("raw_text", "")
+    _, groups = group_clauses(document)
+    clauses = [{"clause_id": g.clause_id, "heading": g.heading, "raw_text": g.raw_text} for g in groups]
+    verdicts, usage, calls = analyze_fn(clauses, raw_text)
+    by_id = {v.clause_id: v for v in verdicts}
+
+    results = []
+    for g in groups:
+        v = by_id[g.clause_id]
+        results.append(ClauseRiskResult(
+            document_id=document["document_id"],
+            clause_id=g.clause_id,
+            clause_index=g.clause_index,
+            heading=g.heading,
+            clause_text=g.text,
+            is_risky=v.is_risky,
+            risk_categories=v.risk_categories,
+            evidence_quote=v.evidence_quote,
+            explanation_tr=v.explanation_tr,
+            safer_alternative_tr=v.safer_alternative_tr,
+            # The baselines do not rate severity; the UI shows risky clauses without one.
+            severity=Severity.NONE,
+            evidence_span=verify_and_locate_quote(v.evidence_quote, g, raw_text) if v.is_risky else None,
+            clause_char_start=g.char_start,
+            clause_char_end=g.char_end,
+            clause_utf16_start=g.utf16_start,
+            clause_utf16_end=g.utf16_end,
+            pages=g.pages,
+        ))
+
+    metrics = AnalysisMetrics(
+        latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+        prompt_tokens=usage.prompt_tokens,
+        completion_tokens=usage.completion_tokens,
+        total_tokens=usage.prompt_tokens + usage.completion_tokens,
+        estimated_cost_usd=estimate_cost_usd(client.model_name, usage.prompt_tokens, usage.completion_tokens),
+        retry_count=usage.retries,
+        extractor_calls=calls,
+        critic_calls=0,
+    )
+    return DocumentAnalysisResult(
+        document_id=document["document_id"],
+        source_name=document.get("source_name"),
+        method=method,
+        model_name=client.model_name,
+        perspective=perspective,
+        total_clauses=len(results),
+        risky_clause_count=sum(r.is_risky for r in results),
+        clauses=results,
+        warnings=list(document.get("warnings", [])),
+        metrics=metrics,
+        raw_text=raw_text if include_raw_text else None,
+    )

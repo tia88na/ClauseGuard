@@ -17,7 +17,7 @@ from src.analysis.baseline_common import (
 )
 from src.analysis.extractor_critic import _register_everywhere
 from src.analysis.llm_client import StructuredClientProtocol, StructuredLLMClient
-from src.analysis.schemas import RISK_CATEGORY_DESCRIPTIONS, RiskCategory
+from src.analysis.schemas import RISK_CATEGORY_DESCRIPTIONS, AnalysisMethod, RiskCategory
 from src.schemas import ClauseRisk, Usage
 
 # Same short document header that Method C gives each clause.
@@ -116,3 +116,21 @@ def run(
         document_context=document_context,
         client=StructuredLLMClient(),
     )
+
+
+class ChunkedChecklistAnalyzer:
+    """Class interface for src/api.py: runs Method B and returns a DocumentAnalysisResult."""
+
+    def __init__(self, client: StructuredClientProtocol | None = None, *, model_name: str | None = None):
+        self.client = client or StructuredLLMClient(model_name=model_name)
+
+    def analyze_document(self, document: dict, *, perspective: str, include_raw_text: bool = True):
+        from src.analysis.baseline_common import build_document_result
+
+        def _run(clauses, context):
+            verdicts, usage = analyze(clauses, perspective=perspective, document_context=context,
+                                      client=self.client)
+            return verdicts, usage, len(clauses)
+
+        return build_document_result(document, perspective=perspective, method=AnalysisMethod.CHUNKED_CHECKLIST,
+                                     client=self.client, analyze_fn=_run, include_raw_text=include_raw_text)

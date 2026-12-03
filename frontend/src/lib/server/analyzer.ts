@@ -17,11 +17,12 @@ const GEMINI_OPENAI_COMPAT_URL =
 const OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions";
 
 const MODEL_PRICING_PER_1M: Record<string, [number, number]> = {
-  "gemini-3.8-flash": [0.0, 0.0],
-  "gemini-3.5-flash-lite": [0.0, 0.0],
-  "gemini-2.5-flash": [0.0, 0.0],
-  "gemini-2.5-flash-lite": [0.0, 0.0],
-  "gemini-2.0-flash": [0.0, 0.0],
+  "gemini-3.8-flash": [0.15, 0.6],
+  "gemini-3.5-flash-lite": [0.075, 0.3],
+  "gemini-2.5-flash": [0.15, 0.6],
+  "gemini-2.5-flash-lite": [0.1, 0.4],
+  "gemini-2.0-flash": [0.1, 0.4],
+  "gemini-2.0-flash-lite": [0.075, 0.3],
   "gpt-4o-mini": [0.15, 0.6],
   "gpt-4o": [2.5, 10.0],
   "gpt-4.1-mini": [0.4, 1.6],
@@ -33,7 +34,7 @@ function estimateModelCostUsd(
   completionTokens: number
 ): number {
   const [inRate, outRate] = MODEL_PRICING_PER_1M[model] ??
-    (model.startsWith("gemini") ? [0.0, 0.0] : [0.15, 0.6]);
+    (model.toLowerCase().includes("lite") ? [0.075, 0.3] : [0.15, 0.6]);
   return Number(
     ((promptTokens * inRate + completionTokens * outRate) / 1_000_000).toFixed(
       6
@@ -1489,31 +1490,26 @@ export async function analyzeDocument(
     ""
   );
 
-  // 1. Python FastAPI Bridge (`uvicorn src.api:app --port 8000` from model-engineering)
+  // 1. Python FastAPI Bridge (`uvicorn src.api:app --port 8000`) — runs real Methods A, B, and C
   if (engine === "fastapi" || engine === "auto") {
     const health = await checkFastApiHealth(fastApiBase, 650);
     if (health.reachable) {
       try {
-        const liveMethodC = await analyzeViaFastApi(
-          fastApiBase,
-          doc,
-          perspective
-        );
-        // Comparative baselines A & B alongside real FastAPI Two-Stage Method C
-        const resA = buildDemoMethodResult(doc, clauses, "A", perspective);
-        const resB = buildDemoMethodResult(doc, clauses, "B", perspective);
+        const resA = await analyzeViaFastApi(fastApiBase, doc, perspective, "A");
+        const resB = await analyzeViaFastApi(fastApiBase, doc, perspective, "B");
+        const resC = await analyzeViaFastApi(fastApiBase, doc, perspective, "C");
         return {
           document_id: doc.document_id,
           perspective,
           analyzed_at: new Date().toISOString(),
           mode: "external_backend",
-          model_name: liveMethodC.model_name,
-          methods: { A: resA, B: resB, C: liveMethodC },
+          model_name: resC.model_name,
+          methods: { A: resA, B: resB, C: resC },
         };
       } catch (err: unknown) {
         // If user explicitly forced FastAPI, bubble the error transparently
         if (engine === "fastapi") throw err;
-        // Otherwise gracefully fall through to direct LLM or simulation
+        // Otherwise gracefully fall through to direct LLM or offline preview
       }
     } else if (engine === "fastapi") {
       throw new Error(
@@ -1594,17 +1590,25 @@ export async function analyzeDocument(
     }
   }
 
-  // 3. Transparent Zero-Cost Simulation Mode
+  // 3. Offline UI Preview Mode (explicitly flagged as simulated — never cite as measured LLM results)
   const resA = buildDemoMethodResult(doc, clauses, "A", perspective);
   const resB = buildDemoMethodResult(doc, clauses, "B", perspective);
   const resC = buildDemoMethodResult(doc, clauses, "C", perspective);
+
+  const simTag =
+    "Offline UI Preview (Simulated — Not Measured; set GOOGLE_API_KEY for live results)";
+  for (const res of [resA, resB, resC]) {
+    res.model_name = simTag;
+    res.summary_tr = `[SİMÜLASYON ÖNİZLEME — Gerçek ölçüm değil] ${res.summary_tr}`;
+    res.summary_en = `[OFFLINE SIMULATION PREVIEW — Not measured LLM output] ${res.summary_en}`;
+  }
 
   return {
     document_id: doc.document_id,
     perspective,
     analyzed_at: new Date().toISOString(),
     mode: "demo_simulation",
-    model_name: "Simulation Engine (gemini-3.8-flash profile)",
+    model_name: simTag,
     methods: { A: resA, B: resB, C: resC },
   };
 }

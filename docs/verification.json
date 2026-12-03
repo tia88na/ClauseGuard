@@ -1,14 +1,14 @@
 {
-  "run_at_utc": "2026-12-02T19:43:41.422488+00:00",
-  "python": "3.14.0",
-  "platform": "Windows",
+  "run_at_utc": "2026-12-02T22:08:53.353377+00:00",
+  "python": "3.12.3",
+  "platform": "Darwin",
   "dependencies": {
     "python-docx": "1.2.0",
     "pypdf": "6.21.4",
     "reportlab": "4.4.9"
   },
   "command": "python scripts/verify_pack.py",
-  "tests_run": 17,
+  "tests_run": 39,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
