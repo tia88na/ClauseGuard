@@ -108,6 +108,20 @@ CONTRACTS = [
 ]
 
 
+# Clauses whose label was changed or discussed in the human review (dataset_id, clause number).
+REVIEW_NOTES = {
+    ("yazilim_abonelik_01", 5): (
+        "Changed from not risky to risky in review: the provider caps its total liability at "
+        "12 months of fees, so if the subscriber's accounting data is lost the compensation stays "
+        "limited. Borderline clause; kept as risky."
+    ),
+    ("yazilim_abonelik_01", 7): (
+        "Discussed in review: auto-renewal kept as not risky because the subscriber can cancel "
+        "30 days before renewal and gets a reminder 45 days before."
+    ),
+}
+
+
 def contract_text(c):
     lines = [c["title"], "", "Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.", ""]
     for i, (heading, body, _, _) in enumerate(c["clauses"], start=1):
@@ -157,8 +171,10 @@ def main():
                 "risk_categories": [category] if category else [],
                 "item_type": {"R": "risky", "H": "hard_negative", "N": "neutral"}[kind],
                 "label_origin": "AI_authored_independent_final_test",
-                "review_status": "needs_human_review",
-                "reviewed_by": [],
+                "review_status": "human_reviewed",
+                "reviewed_by": ["Kübra Alkan"],
+                "reviewed_at": "2026-12-02",
+                "review_note": REVIEW_NOTES.get((c["dataset_id"], i), ""),
             })
 
     with labels_path.open("w", encoding="utf-8") as f:
