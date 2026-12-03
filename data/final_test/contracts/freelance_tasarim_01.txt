@@ -1,0 +1,33 @@
+Serbest Tasarım Hizmet Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Taraflar
+Bu eğitim örneğinde Müşteri G ile serbest çalışan Tasarımcı H, örnek bir tasarım işi için anlaşmıştır.
+
+Madde 2 - İşin konusu
+Tasarımcı, müşteri için logo ve kurumsal kimlik setini hazırlayacaktır.
+
+Madde 3 - Teslim takvimi
+İlk taslaklar imzadan itibaren on gün içinde, nihai dosyalar müşterinin onayından itibaren beş gün içinde teslim edilir.
+
+Madde 4 - Ücret ve ödeme
+Ücret, müşterinin kendi iç onay süreçleri tamamlandıktan sonra ödenir. Bu süreçlerin tamamlanması için herhangi bir süre öngörülmemiştir.
+
+Madde 5 - Değişiklik talepleri
+Müşteri, proje süresince ve teslimden sonra talep ettiği tüm değişikliklerin ve ek uyarlamaların, sayısı ve kapsamı ne olursa olsun, sözleşme bedeline dahil olduğunu kabul eder.
+
+Madde 6 - Teslim edilen tasarımların hakları
+Ücretin tamamı ödendiğinde, bu proje için teslim edilen nihai tasarımların kullanım hakları müşteriye devredilir. Tasarımcı, işi kendi portföyünde gösterebilir.
+
+Madde 7 - Önceki çalışmalar
+Tasarımcı, bu sözleşmeden önce veya sözleşme süresince başka müşteriler için ürettiği taslak, çizim ve şablonlar dahil bütün çalışmalarının haklarını da müşteriye devreder.
+
+Madde 8 - Gizlilik
+Taraflar proje bilgilerini gizli tutar. Yasal bir zorunluluk veya mahkeme kararı gereği yapılan açıklamalar bu yükümlülüğün istisnasıdır.
+
+Madde 9 - Fesih
+Her iki taraf da on beş gün önceden yazılı bildirimle sözleşmeyi feshedebilir. Fesih tarihine kadar yapılan işin bedeli ödenir.
+
+Madde 10 - Uyuşmazlık
+Bu sözleşmeden doğan uyuşmazlıklarda Ankara mahkemeleri yetkilidir.

@@ -1,0 +1,2 @@
+model,contracts_ok,contracts_failed,precision,recall,f1,false_positive_rate,tp,fp,fn,tn,evidence_overlap_rate,avg_latency_s,avg_prompt_tokens,avg_completion_tokens,avg_cost_usd,total_retries,failed
+gemini-3.5-flash-lite,19,1,0.881,0.787,0.831,0.075,37,5,10,62,0.811,2.01,14477,418,0.005388,5,cuad_519c110a0956327808ba

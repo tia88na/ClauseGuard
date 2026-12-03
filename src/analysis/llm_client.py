@@ -40,7 +40,7 @@ DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 # production cost from actual measured prompt/completion tokens (R7 requirement).
 MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "gemini-3.8-flash": (0.15, 0.60),
-    "gemini-3.5-flash-lite": (0.075, 0.30),
+    "gemini-3.5-flash-lite": (0.30, 2.50),
     "gemini-2.5-flash": (0.15, 0.60),
     "gemini-2.5-flash-lite": (0.10, 0.40),
     "gemini-2.0-flash": (0.10, 0.40),

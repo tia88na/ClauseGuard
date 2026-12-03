@@ -1,4 +1,7 @@
-"""Unit tests for Method A, Method B, paid-tier cost pricing, and src/eval/."""
+"""Unit tests for Method A and B class interfaces, the API, and paid-tier cost pricing.
+
+The evaluation runner (src/eval/) is tested in tests/test_run_eval.py.
+"""
 
 from __future__ import annotations
 
@@ -12,13 +15,12 @@ from pydantic import BaseModel
 
 from src.analysis import (
     AnalysisMethod,
-    ChecklistClauseOutput,
     ChunkedChecklistAnalyzer,
     SinglePromptAnalyzer,
-    SinglePromptClauseItem,
-    SinglePromptDocumentOutput,
     TwoStageAnalyzer,
 )
+from src.analysis.baseline_common import ClauseVerdict
+from src.analysis.single_prompt import DocumentVerdicts
 from src.analysis.llm_client import LLMCallResult, estimate_cost_usd
 from src.analysis.schemas import (
     CriticClauseOutput,
@@ -28,7 +30,6 @@ from src.analysis.schemas import (
     Severity,
 )
 from src.api import app, get_analyzer
-from src.eval.run_eval import evaluate_methods, render_markdown_report
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -49,26 +50,27 @@ class MultiMethodMockClient:
         response_model: type[T],
         post_validator: Callable[[T], str | None] | None = None,
     ) -> LLMCallResult[T]:
-        if response_model is SinglePromptDocumentOutput:
-            # Find clause_ids in prompt and mark those containing 'tek taraflı artırabilir'
-            items: list[SinglePromptClauseItem] = []
+        if response_model is DocumentVerdicts:
+            # Method A: find clause_ids in prompt and mark those containing 'tek taraflı artırabilir'
+            items: list[dict] = []
             for block in user_prompt.split("[clause_id: ")[1:]:
-                cid = block.split("]", 1)[0].split(" | ", 1)[0].strip()
+                cid = block.split("]", 1)[0].strip()
                 if "tek taraflı artırabilir" in block:
                     items.append(
-                        SinglePromptClauseItem(
-                            clause_id=cid,
-                            is_risky=True,
-                            risk_categories=[RiskCategory.UNILATERAL_CHANGE],
-                            severity=Severity.HIGH,
-                            evidence_quote="tek taraflı artırabilir.",
-                            explanation_tr="Tek taraflı kira artışı riski.",
-                            safer_alternative_tr="Kira artışı yasal TÜFE oranını aşamaz.",
-                        )
+                        {
+                            "clause_id": cid,
+                            "is_risky": True,
+                            "risk_categories": [RiskCategory.UNILATERAL_CHANGE],
+                            "evidence_quote": "tek taraflı artırabilir.",
+                            "explanation_tr": "Tek taraflı kira artışı riski.",
+                            "safer_alternative_tr": "Kira artışı yasal TÜFE oranını aşamaz.",
+                        }
                     )
                 else:
-                    items.append(SinglePromptClauseItem(clause_id=cid, is_risky=False))
-            parsed: BaseModel = SinglePromptDocumentOutput(clauses=items)
+                    items.append({"clause_id": cid, "is_risky": False})
+            parsed: BaseModel = DocumentVerdicts.model_validate({"clauses": items})
+            if post_validator is not None:
+                assert post_validator(parsed) is None
             return LLMCallResult(
                 parsed=parsed,  # type: ignore[arg-type]
                 prompt_tokens=1200,
@@ -79,18 +81,20 @@ class MultiMethodMockClient:
             )
 
         is_target = "tek taraflı artırabilir" in user_prompt
-        if response_model is ChecklistClauseOutput:
+        if response_model is ClauseVerdict:
+            # Method B: one clause per call
             if is_target:
-                parsed = ChecklistClauseOutput(
+                parsed = ClauseVerdict(
                     is_risky=True,
                     risk_categories=[RiskCategory.UNILATERAL_CHANGE],
-                    severity=Severity.HIGH,
                     evidence_quote="tek taraflı artırabilir.",
                     explanation_tr="Tek taraflı kira artışı riski.",
                     safer_alternative_tr="Kira artışı yasal TÜFE oranını aşamaz.",
                 )
             else:
-                parsed = ChecklistClauseOutput(is_risky=False, severity=Severity.NONE)
+                parsed = ClauseVerdict(is_risky=False)
+            if post_validator is not None:
+                assert post_validator(parsed) is None
         elif response_model is ExtractorClauseOutput:
             if is_target:
                 parsed = ExtractorClauseOutput(
@@ -139,6 +143,8 @@ class MethodsAndEvalTests(unittest.TestCase):
         analyzer = SinglePromptAnalyzer(client=self.mock_client)
         res = analyzer.analyze_document(self.kira_01, perspective="kiracı")
         self.assertEqual(res.method, AnalysisMethod.SINGLE_PROMPT)
+        risky = [c for c in res.clauses if c.is_risky]
+        self.assertIsNotNone(risky[0].evidence_span)  # quote located for UI highlighting
         self.assertEqual(res.metrics.extractor_calls, 1)
         self.assertEqual(res.metrics.critic_calls, 0)
         self.assertEqual(res.total_clauses, 8)
@@ -176,29 +182,6 @@ class MethodsAndEvalTests(unittest.TestCase):
             self.assertIn("gemini-3.8-flash", pricing.json())
         finally:
             app.dependency_overrides.clear()
-
-    def test_eval_runner_all_six_contracts(self) -> None:
-        report = evaluate_methods(
-            methods=[
-                AnalysisMethod.SINGLE_PROMPT,
-                AnalysisMethod.CHUNKED_CHECKLIST,
-                AnalysisMethod.TWO_STAGE_EXTRACTOR_CRITIC,
-            ],
-            client=self.mock_client,
-        )
-        self.assertEqual(len(report["datasets"]), 6)
-        self.assertEqual(len(report["methods"]), 3)
-        for m in report["methods"]:
-            self.assertEqual(m["documents_evaluated"], 6)
-            self.assertEqual(m["total_clauses"], 48)
-            self.assertEqual(m["gold_risky_clauses"], 18)
-            self.assertGreater(m["total_cost_usd"], 0.0)
-            self.assertIn("cost_formula", m["roi"])
-            self.assertIn("time_formula", m["roi"])
-
-        md = render_markdown_report(report)
-        self.assertIn("Method Comparison (R5 & R6)", md)
-        self.assertIn("Quantitative User Value & Cost Breakdown (R7)", md)
 
 
 if __name__ == "__main__":

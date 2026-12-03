@@ -1,235 +1,175 @@
-"""Offline benchmark & evaluation runner for ClauseGuard (R5, R6, R7).
+"""Evaluation runner: runs the analysis methods on a labelled test set and scores them.
 
-Runs Methods A (single_prompt), B (chunked_checklist), and C (two_stage_extractor_critic)
-over the 6 bundled Turkish contracts (48 clauses, 18 planted risks) using the same model,
-clause IDs, and party perspectives, then scores against data/labels/demo_risk_draft.jsonl.
+Owner: Evaluation & Testing.
 
-Usage:
-    python -m src.eval.run_eval
-    python -m src.eval.run_eval --methods single_prompt chunked_checklist two_stage_extractor_critic
-    python -m src.eval.run_eval --datasets kira_01 nda_01 --output data/eval_results.json
+    python -m src.eval.run_eval --method all
+
+For every method and every contract it calls src.pipeline.analyze_contract, compares the
+risky clauses with the gold labels, and writes:
+    results/summary.csv        one row per method (the results table of the report)
+    results/predictions.jsonl  one row per clause and method (for error analysis)
+
+Labels are read only here, after the model has answered; they never reach a prompt.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
-from datetime import datetime, timezone
+import sys
+import time
 from pathlib import Path
-from typing import Any
-
-from src.analysis import AnalysisMethod, create_analyzer
-from src.analysis.llm_client import StructuredClientProtocol, StructuredLLMClient
-from src.eval.metrics import (
-    MethodEvalSummary,
-    compute_method_summary,
-    load_gold_labels,
-)
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_MANIFEST_PATH = ROOT / "data" / "demo_manifest.json"
-DEFAULT_PROCESSED_DIR = ROOT / "data" / "processed"
-DEFAULT_LABELS_PATH = ROOT / "data" / "labels" / "demo_risk_draft.jsonl"
-DEFAULT_OUTPUT_JSON = ROOT / "data" / "eval_results.json"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.eval.metrics import _counts, false_positive_rate, load_gold, prf1  # noqa: E402
+from src.analysis.llm_client import estimate_cost_usd  # noqa: E402
+from src.pipeline import analyze_contract  # noqa: E402
+
+METHODS = ["single_prompt", "chunked_checklist", "extractor_critic"]
 
 
-def load_demo_corpus(
-    *,
-    manifest_path: Path = DEFAULT_MANIFEST_PATH,
-    processed_dir: Path = DEFAULT_PROCESSED_DIR,
-    dataset_ids: list[str] | None = None,
-) -> list[tuple[str, str, dict[str, Any]]]:
-    """Return list of (dataset_id, perspective, processed_document) tuples."""
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    catalog = manifest.get("catalog", [])
-    selected = set(dataset_ids) if dataset_ids else None
+def load_documents(labels_path: Path, split: str | None) -> list[dict]:
+    """One entry per labelled contract: dataset_id, document_id, perspective."""
+    docs: dict[str, dict] = {}
+    with open(labels_path, encoding="utf-8") as f:
+        for line in f:
+            row = json.loads(line)
+            if split is not None and row["split"] != split:
+                continue
+            docs.setdefault(row["document_id"], {
+                "dataset_id": row["dataset_id"],
+                "document_id": row["document_id"],
+                "perspective": row["perspective"],
+            })
+    return list(docs.values())
 
-    items: list[tuple[str, str, dict[str, Any]]] = []
-    for entry in catalog:
-        ds_id = entry["dataset_id"]
-        if selected is not None and ds_id not in selected:
+
+def run_method(method, documents, gold, all_clauses, contracts_dir, pause=0.0, log=print):
+    """Run one method on every contract. Returns (summary row, prediction rows)."""
+    pred: dict[str, set] = {}
+    rows: list[dict] = []
+    failed: list[str] = []
+    latency = prompt_tokens = completion_tokens = retries = cost = 0.0
+    warnings = 0
+
+    for doc in documents:
+        if pause:
+            # Free-tier rate limit: start each contract in a fresh minute.
+            # The wait happens before analyze_contract, so it is not in the latency.
+            time.sleep(pause)
+        path = contracts_dir / f"{doc['dataset_id']}.txt"
+        try:
+            result = analyze_contract(path, method=method, perspective=doc["perspective"])
+            if result.document_id != doc["document_id"]:
+                raise ValueError("document_id differs from the labels; the contract file changed.")
+        except Exception as exc:  # one failed contract must not stop the whole run
+            failed.append(doc["dataset_id"])
+            log(f"  {method} / {doc['dataset_id']}: FAILED ({exc})")
             continue
-        doc_path = processed_dir / f"{ds_id}.json"
-        if not doc_path.exists():
-            raise FileNotFoundError(f"Processed demo document not found: {doc_path}")
-        doc = json.loads(doc_path.read_text(encoding="utf-8"))
-        items.append((ds_id, entry["perspective"], doc))
-    return items
 
+        verdicts = {c.clause_id: c for c in result.clauses}
+        pred[doc["document_id"]] = {cid for cid, c in verdicts.items() if c.is_risky}
+        latency += result.usage.latency_seconds
+        prompt_tokens += result.usage.prompt_tokens
+        completion_tokens += result.usage.completion_tokens
+        retries += result.usage.retries
+        # Measured tokens x the one price table in llm_client.py, the same rule for every method.
+        cost += estimate_cost_usd(result.usage.model_name, result.usage.prompt_tokens,
+                                  result.usage.completion_tokens)
+        warnings += len(result.warnings)
 
-def evaluate_methods(
-    *,
-    methods: list[AnalysisMethod],
-    client: StructuredClientProtocol | None = None,
-    model_name: str | None = None,
-    dataset_ids: list[str] | None = None,
-    labels_path: Path = DEFAULT_LABELS_PATH,
-    manual_review_minutes: float = 15.0,
-    hourly_reviewer_rate_usd: float = 25.0,
-) -> dict[str, Any]:
-    """Run all selected methods on the corpus and return a structured evaluation report."""
-    shared_client = client or StructuredLLMClient(model_name=model_name)
-    corpus = load_demo_corpus(dataset_ids=dataset_ids)
-    gold_labels = load_gold_labels(labels_path)
+        for clause_id in sorted(all_clauses[doc["document_id"]]):
+            v = verdicts.get(clause_id)
+            predicted = bool(v and v.is_risky)
+            expected = clause_id in gold[doc["document_id"]]
+            rows.append({
+                "method": method,
+                "dataset_id": doc["dataset_id"],
+                "clause_id": clause_id,
+                "gold_is_risky": expected,
+                "pred_is_risky": predicted,
+                "correct": predicted == expected,
+                "has_verdict": v is not None,
+                "pred_categories": v.risk_categories if v else [],
+                "evidence_quote": v.evidence_quote if v else "",
+            })
+        log(f"  {method} / {doc['dataset_id']}: ok ({result.usage.latency_seconds:.1f} s)")
 
-    summaries: list[MethodEvalSummary] = []
-    per_method_docs: dict[str, list[dict[str, Any]]] = {}
-
-    for method in methods:
-        analyzer = create_analyzer(method=method, client=shared_client)
-        doc_results = []
-        per_method_docs[method.value] = []
-        for ds_id, perspective, doc in corpus:
-            res = analyzer.analyze_document(
-                doc, perspective=perspective, include_raw_text=False
-            )
-            doc_results.append(res)
-            per_method_docs[method.value].append(
-                {
-                    "dataset_id": ds_id,
-                    "document_id": res.document_id,
-                    "perspective": perspective,
-                    "total_clauses": res.total_clauses,
-                    "risky_clause_count": res.risky_clause_count,
-                    "latency_ms": res.metrics.latency_ms,
-                    "prompt_tokens": res.metrics.prompt_tokens,
-                    "completion_tokens": res.metrics.completion_tokens,
-                    "estimated_cost_usd": res.metrics.estimated_cost_usd,
-                }
-            )
-
-        summary = compute_method_summary(
-            method=method.value,
-            results=doc_results,
-            gold_labels=gold_labels,
-            manual_review_minutes=manual_review_minutes,
-            hourly_reviewer_rate_usd=hourly_reviewer_rate_usd,
-        )
-        summaries.append(summary)
-
-    return {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "model_name": shared_client.model_name,
-        "labels_file": str(labels_path.relative_to(ROOT))
-        if labels_path.is_relative_to(ROOT)
-        else str(labels_path),
-        "datasets": [ds_id for ds_id, _, _ in corpus],
-        "methods": [s.to_dict() for s in summaries],
-        "per_document": per_method_docs,
+    # Score only the contracts that ran; failed ones are reported, not hidden.
+    ok_gold = {d: gold[d] for d in pred}
+    ok_all = {d: all_clauses[d] for d in pred}
+    tp, fp, fn, tn = _counts(pred, ok_gold, ok_all)
+    precision, recall, f1 = prf1(pred, ok_gold)
+    n = len(pred)
+    summary = {
+        "method": method,
+        "contracts_ok": n,
+        "contracts_failed": len(failed),
+        "precision": round(precision, 3),
+        "recall": round(recall, 3),
+        "f1": round(f1, 3),
+        "false_positive_rate": round(false_positive_rate(pred, ok_gold, ok_all), 3),
+        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "avg_latency_s": round(latency / n, 2) if n else 0.0,
+        "avg_prompt_tokens": round(prompt_tokens / n) if n else 0,
+        "avg_completion_tokens": round(completion_tokens / n) if n else 0,
+        "avg_cost_usd": round(cost / n, 6) if n else 0.0,
+        "total_retries": int(retries),
+        "pipeline_warnings": warnings,
+        "failed": ";".join(failed),
     }
+    return summary, rows
 
 
-def render_markdown_report(report: dict[str, Any]) -> str:
-    """Render a Markdown table summarizing R5/R6/R7 evaluation results."""
-    lines = [
-        "# ClauseGuard Evaluation Report (Measured Results)",
-        "",
-        f"- **Generated at:** `{report['generated_at']}`",
-        f"- **Model:** `{report['model_name']}`",
-        f"- **Datasets ({len(report['datasets'])}):** `{', '.join(report['datasets'])}`",
-        f"- **Gold Labels:** `{report['labels_file']}`",
-        "",
-        "## Method Comparison (R5 & R6)",
-        "",
-        "| Method | TP | FP | FN | Precision | Recall | F1 | Category Match | Grounding | LLM Calls | Avg Latency (s) | Cost / Contract ($) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ]
-    for m in report["methods"]:
-        lines.append(
-            f"| `{m['method']}` | {m['tp']} | {m['fp']} | {m['fn']} | "
-            f"{m['precision']:.3f} | {m['recall']:.3f} | {m['f1']:.3f} | "
-            f"{m['category_match_rate']:.3f} | {m['quote_grounding_rate']:.3f} | "
-            f"{m['total_llm_calls']} | {m['avg_latency_ms_per_contract'] / 1000:.2f} | "
-            f"${m['avg_cost_usd_per_contract']:.6f} |"
-        )
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Score ClauseGuard methods on a labelled test set.")
+    parser.add_argument("--method", default="all", choices=METHODS + ["all"])
+    parser.add_argument("--labels", default="data/labels/final_test_labels.jsonl")
+    parser.add_argument("--split", default="final_test", help="label split to use; 'none' for all rows")
+    parser.add_argument("--contracts-dir", default="data/final_test/contracts")
+    parser.add_argument("--out", default="results")
+    parser.add_argument("--pause", type=float, default=0.0,
+                        help="seconds to wait before each contract (free tier: 65); not counted in latency")
+    args = parser.parse_args(argv)
 
-    lines.extend(["", "## Quantitative User Value & Cost Breakdown (R7)", ""])
-    for m in report["methods"]:
-        roi = m["roi"]
-        lines.append(f"### `{m['method']}`")
-        lines.append(f"- **Time:** {roi['time_formula']}")
-        lines.append(f"- **API Cost:** {roi['cost_formula']}")
-        lines.append(
-            f"- **Manual Baseline vs System:** ${roi['manual_cost_per_contract_usd']:.2f} "
-            f"({roi['manual_review_minutes_per_contract']:.0f} min @ ${roi['hourly_reviewer_rate_usd']:.0f}/hr) "
-            f"vs ${roi['api_cost_per_contract_usd']:.6f} -> **Net savings: ${roi['net_savings_per_contract_usd']:.4f} / contract**"
-        )
-        lines.append("")
-    return "\n".join(lines)
+    split = None if args.split == "none" else args.split
+    labels = ROOT / args.labels
+    contracts_dir = ROOT / args.contracts_dir
+    out = ROOT / args.out
+    out.mkdir(parents=True, exist_ok=True)
 
+    documents = load_documents(labels, split)
+    gold, all_clauses = load_gold(labels, split=split)
+    methods = METHODS if args.method == "all" else [args.method]
+    print(f"{len(documents)} contracts, {sum(map(len, all_clauses.values()))} clauses, "
+          f"{sum(map(len, gold.values()))} risky; methods: {', '.join(methods)}")
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Run ClauseGuard A/B/C evaluation on the 6-contract demo corpus."
-    )
-    parser.add_argument(
-        "--methods",
-        nargs="+",
-        choices=[m.value for m in AnalysisMethod],
-        default=[
-            AnalysisMethod.SINGLE_PROMPT.value,
-            AnalysisMethod.CHUNKED_CHECKLIST.value,
-            AnalysisMethod.TWO_STAGE_EXTRACTOR_CRITIC.value,
-        ],
-        help="Analysis methods to evaluate.",
-    )
-    parser.add_argument(
-        "--datasets",
-        nargs="+",
-        default=None,
-        help="Optional subset of dataset IDs (default: all 6 contracts).",
-    )
-    parser.add_argument(
-        "--model",
-        default=None,
-        help="Override MODEL_NAME from .env.",
-    )
-    parser.add_argument(
-        "--manual-minutes",
-        type=float,
-        default=15.0,
-        help="Baseline manual review time in minutes per contract (default: 15.0).",
-    )
-    parser.add_argument(
-        "--hourly-rate-usd",
-        type=float,
-        default=25.0,
-        help="Baseline manual reviewer hourly rate in USD (default: 25.0).",
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=DEFAULT_OUTPUT_JSON,
-        help="Output JSON path (default: data/eval_results.json).",
-    )
-    parser.add_argument(
-        "--markdown-out",
-        type=Path,
-        default=None,
-        help="Optional Markdown report path.",
-    )
-    args = parser.parse_args()
+    summaries, predictions = [], []
+    for method in methods:
+        summary, rows = run_method(method, documents, gold, all_clauses, contracts_dir,
+                                   pause=args.pause)
+        summaries.append(summary)
+        predictions.extend(rows)
 
-    selected_methods = [AnalysisMethod(m) for m in args.methods]
-    report = evaluate_methods(
-        methods=selected_methods,
-        model_name=args.model,
-        dataset_ids=args.datasets,
-        manual_review_minutes=args.manual_minutes,
-        hourly_reviewer_rate_usd=args.hourly_rate_usd,
-    )
+    with open(out / "summary.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(summaries[0]))
+        writer.writeheader()
+        writer.writerows(summaries)
+    with open(out / "predictions.jsonl", "w", encoding="utf-8") as f:
+        for row in predictions:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-    md = render_markdown_report(report)
-    if args.markdown_out:
-        args.markdown_out.parent.mkdir(parents=True, exist_ok=True)
-        args.markdown_out.write_text(md, encoding="utf-8")
-
-    print(md)
-    print(f"\nSaved JSON report -> {args.output}")
+    print("\nmethod              P      R      F1     FPR    latency_s  tokens_in  tokens_out  cost_usd  failed")
+    for s in summaries:
+        print(f"{s['method']:<19} {s['precision']:<6} {s['recall']:<6} {s['f1']:<6} "
+              f"{s['false_positive_rate']:<6} {s['avg_latency_s']:<10} {s['avg_prompt_tokens']:<10} "
+              f"{s['avg_completion_tokens']:<11} {s['avg_cost_usd']:<9} {s['contracts_failed']}")
+    print(f"\nWrote {out / 'summary.csv'} and {out / 'predictions.jsonl'}")
+    return summaries
 
 
 if __name__ == "__main__":

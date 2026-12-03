@@ -1,0 +1,7 @@
+category,gold_positive_contracts,tp,fp,fn,precision,recall,f1
+Anti-Assignment,15,15,1,0,0.938,1.0,0.968
+Cap On Liability,11,5,0,6,1.0,0.455,0.625
+Exclusivity,7,6,3,1,0.667,0.857,0.75
+Termination For Convenience,6,6,1,0,0.857,1.0,0.923
+Uncapped Liability,4,2,0,2,1.0,0.5,0.667
+Ip Ownership Assignment,4,3,0,1,1.0,0.75,0.857

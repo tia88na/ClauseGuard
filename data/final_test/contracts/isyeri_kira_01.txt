@@ -1,0 +1,30 @@
+İşyeri Kira Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Taraflar
+Bu eğitim örneğinde Kiraya Veren C ile Kiracı D, örnek bir dükkânın kiralanması için anlaşmıştır. Gerçek kişi veya adres bilgisi içermez.
+
+Madde 2 - Kiralanan yer ve kullanım amacı
+Kiralanan yer, zemin kattaki 60 metrekarelik dükkândır ve yalnızca kırtasiye satışı amacıyla kullanılacaktır.
+
+Madde 3 - Kira bedeli ve artış
+Kira bedeli her yıl, bir önceki yılın on iki aylık TÜFE ortalaması oranında artırılır. Bu oranı aşan bir artış ancak iki tarafın yazılı anlaşmasıyla yapılabilir.
+
+Madde 4 - Ortak giderler
+Kiraya veren, ortak alan giderlerinin paylaşım yöntemini ve kiracıya düşen payı gerekli gördüğü zamanlarda yeniden belirler. Yeni pay, kiracıya bildirildiği tarihten itibaren herhangi bir üst sınır olmaksızın uygulanır.
+
+Madde 5 - Sözleşmenin sona ermesi
+Kiraya veren, üç ay önceden bildirmek kaydıyla sözleşmeyi gerekçe göstermeden feshedebilir. Kiracı ise sözleşme süresi dolmadan hiçbir gerekçeyle sözleşmeden çıkamaz; çıkması hâlinde kalan sürenin tamamının kirasını peşin öder.
+
+Madde 6 - Bakım ve onarım
+Kiracı, kendi kusuru veya çalışanlarının kusuru ile verdiği zararlardan sorumludur. Olağan kullanımdan doğan yıpranma ile binanın yapısal onarımları kiraya verene aittir.
+
+Madde 7 - Depozito
+Depozito, sözleşme sonunda tespit edilen hasarlar ve ödenmemiş borçlar düşüldükten sonra otuz gün içinde kiracıya iade edilir. Kesintiler yazılı bir dökümle bildirilir.
+
+Madde 8 - Ayıplar
+Kiracı, kiralanan yerin ayıplarından doğan tüm talep ve itiraz haklarından, ayıp sözleşmeden sonra ortaya çıksa dahi, şimdiden feragat eder.
+
+Madde 9 - Uyuşmazlık
+Bu sözleşmeden doğan uyuşmazlıklarda İstanbul mahkemeleri yetkilidir.

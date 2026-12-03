@@ -1,0 +1,30 @@
+Eğitim Kursu Katılım Sözleşmesi
+
+Kurgusal eğitim örneği. Gerçek işlem için hazırlanmış sözleşme değildir.
+
+Madde 1 - Taraflar
+Bu eğitim örneğinde Eğitim Kurumu K ile Katılımcı L, örnek bir yazılım kursuna katılım için anlaşmıştır.
+
+Madde 2 - Program
+Kurs on iki hafta sürer ve haftada iki ders olarak çevrim içi yapılır.
+
+Madde 3 - Ücret ve taksitler
+Kurs ücreti üç eşit taksitte, her ayın ilk haftasında ödenir. Taksit tutarları sözleşme süresince değiştirilemez.
+
+Madde 4 - Vazgeçme ve iade
+Katılımcı kurs başlamadan önce vazgeçse veya kurum dersleri hiç yapamasa dahi, ödenen ücretin hiçbir kısmı iade edilmez.
+
+Madde 5 - Kurs materyalleri
+Kurs materyalleri yalnızca katılımcının kişisel kullanımı içindir ve üçüncü kişilerle paylaşılamaz.
+
+Madde 6 - Faaliyet kısıtı
+Katılımcı, kurs bitiminden sonra beş yıl boyunca Türkiye'nin herhangi bir yerinde, kursta işlenen veya işlenmeyen konularda ücretli ya da ücretsiz eğitim veremez ve bu alanda faaliyet gösteren hiçbir kurumda çalışamaz.
+
+Madde 7 - Bilgi paylaşımı
+Katılımcı, kurumla ilgili hiçbir bilgiyi, resmî makamların veya mahkemenin talebi hâlinde dahi, kurumun yazılı izni olmadan açıklayamaz.
+
+Madde 8 - Devam zorunluluğu
+Toplam derslerin yüzde yirmisinden fazlasına katılmayan katılımcıya sertifika verilmez. Kaçırılan derslerin kayıtları platformda izlenebilir.
+
+Madde 9 - Uyuşmazlık
+Bu sözleşmeden doğan uyuşmazlıklarda İzmir mahkemeleri yetkilidir.
