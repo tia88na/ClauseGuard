@@ -157,11 +157,13 @@ python -m unittest discover -s tests -v
 ## Reproduce the evaluation
 
 ```bash
-python -m src.eval.run_eval --methods single_prompt chunked_checklist two_stage_extractor_critic
+python -m src.eval.run_eval --method all --pause 65
+python -m src.eval.cuad_eval --pause 65
 ```
 
-Writes `summary.csv` and `predictions.jsonl` to `results/`. The CUAD experiment is
-`python -m src.eval.cuad_eval`. Both need a working API key in `.env`; label files are
+The first command writes `summary.csv` and `predictions.jsonl` to `results/`; the second
+writes the CUAD outputs to `results/cuad/`. `--pause 65` keeps the run inside the free-tier
+rate limit — drop it on a paid key. Both need a working API key in `.env`; label files are
 read only here, never inside a prompt.
 
 ## Project Structure
