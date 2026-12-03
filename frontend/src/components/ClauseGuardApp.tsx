@@ -16,7 +16,6 @@ import {
   Sun,
   Upload,
   UserCheck,
-  Zap,
 } from "lucide-react";
 import type {
   AnalysisMethodId,
@@ -26,10 +25,16 @@ import type {
   HumanReviewRecord,
   Locale,
   ProcessedDocument,
+  RepoMeasuredBenchmarks,
 } from "@/lib/types";
 import { getCopy } from "@/lib/i18n";
 import { cn, DEMO_MATTER_LABELS } from "@/lib/taxonomy";
-import { ActionButton, EASE_FRESH, SPRING_SNAPPY } from "./ui/MotionPrimitives";
+import {
+  ActionButton,
+  EASE_FRESH,
+  LiveStatusDot,
+  SPRING_SNAPPY,
+} from "./ui/MotionPrimitives";
 import { ExecutiveOverview } from "./ExecutiveOverview";
 import { PipelineProgressBanner } from "./PipelineProgressBanner";
 import { SourceDocumentViewer } from "./SourceDocumentViewer";
@@ -46,6 +51,8 @@ import {
 export interface InitialAppData {
   referenceDocuments: ProcessedDocument[];
   initialAnalysis: AnalysisResponse;
+  benchmarks: RepoMeasuredBenchmarks | null;
+  automatedTestsCount: number;
   runtime: {
     defaultModel: string;
     fastApiUrl: string;
@@ -91,7 +98,14 @@ export interface InitialAppData {
 
 type ActiveView = "overview" | "studio" | "compare" | "governance";
 
-const PERSPECTIVE_QUICK = [
+const PERSPECTIVE_QUICK_TR = [
+  "kiracı",
+  "müşteri",
+  "bilgiyi alan",
+  "hizmet sağlayıcı",
+];
+
+const PERSPECTIVE_QUICK_EN = [
   "Client",
   "Tenant",
   "Receiving Party",
@@ -227,7 +241,12 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
   const handleSelectMatter = useCallback(
     (doc: ProcessedDocument) => {
       const meta = doc.dataset_id ? DEMO_MATTER_LABELS[doc.dataset_id] : undefined;
-      const nextParty = meta?.perspective_en || doc.perspective || perspective;
+      // Preserve canonical Turkish party labels for Turkish corpus contracts so
+      // FastAPI `/api/analyze-demo/{id}` and simulation templates match seamlessly.
+      const nextParty =
+        doc.language === "tr"
+          ? doc.perspective || perspective
+          : meta?.perspective_en || doc.perspective || perspective;
       setActiveDocument(doc);
       setPerspective(nextParty);
       setActiveView("studio");
@@ -351,14 +370,21 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
               type="button"
               onClick={() => setSettingsOpen(true)}
               className={cn(
-                "hidden sm:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer",
+                "hidden sm:inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer",
                 isLive || initial.runtime.fastApiReachable
                   ? "badge-safe"
                   : "badge-neutral hover:border-[var(--border-strong)]"
               )}
-              title="Inference Engine & FastAPI Settings"
+              title={
+                isLive
+                  ? "Live inference active — verified results"
+                  : "Engine & FastAPI Settings (Switch to FastAPI Live for verified measurements)"
+              }
             >
-              <Zap className="h-3.5 w-3.5" />
+              <LiveStatusDot
+                tone={isLive || initial.runtime.fastApiReachable ? "safe" : "brand"}
+                pulse={isLive || initial.runtime.fastApiReachable}
+              />
               <span>{engineStatusLabel}</span>
               <Settings2 className="h-3 w-3 opacity-70" />
             </button>
@@ -429,15 +455,17 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
           {activeView === "overview" && (
             <motion.div
               key="view-overview"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: EASE_FRESH }}
+              initial={{ opacity: 0, y: 10, scale: 0.994 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.994 }}
+              transition={{ duration: 0.26, ease: EASE_FRESH }}
             >
               <ExecutiveOverview
                 locale={locale}
                 referenceDocuments={initial.referenceDocuments}
                 activeDocumentId={activeDocument.document_id}
+                automatedTestsCount={initial.automatedTestsCount}
+                benchmarks={initial.benchmarks}
                 onOpenStudio={() => setActiveView("studio")}
                 onOpenIntake={() => setIntakeOpen(true)}
                 onOpenBenchmark={() => setActiveView("compare")}
@@ -449,10 +477,10 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
           {activeView === "studio" && (
             <motion.div
               key="view-studio"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: EASE_FRESH }}
+              initial={{ opacity: 0, y: 10, scale: 0.994 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.994 }}
+              transition={{ duration: 0.26, ease: EASE_FRESH }}
               className="space-y-5"
             >
               {/* Clean Single-Row Studio Matter Bar */}
@@ -515,7 +543,10 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
                   </div>
 
                   <div className="hidden 2xl:flex items-center gap-1">
-                    {PERSPECTIVE_QUICK.map((p) => (
+                    {(activeDocument.language === "tr"
+                      ? PERSPECTIVE_QUICK_TR
+                      : PERSPECTIVE_QUICK_EN
+                    ).map((p) => (
                       <button
                         key={p}
                         type="button"
@@ -587,15 +618,16 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
           {activeView === "compare" && (
             <motion.div
               key="view-compare"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: EASE_FRESH }}
+              initial={{ opacity: 0, y: 10, scale: 0.994 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.994 }}
+              transition={{ duration: 0.26, ease: EASE_FRESH }}
             >
               <MethodComparisonLab
                 locale={locale}
                 document={activeDocument}
                 analysis={analysis}
+                benchmarks={initial.benchmarks}
                 onInspectInStudio={(method, clauseId) => {
                   setActiveMethod(method);
                   if (clauseId) setSelectedClauseId(clauseId);
@@ -608,10 +640,10 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
           {activeView === "governance" && (
             <motion.div
               key="view-governance"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: EASE_FRESH }}
+              initial={{ opacity: 0, y: 10, scale: 0.994 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.994 }}
+              transition={{ duration: 0.26, ease: EASE_FRESH }}
             >
               <DatasetCuadExplorer locale={locale} dataset={initial.dataset} />
             </motion.div>

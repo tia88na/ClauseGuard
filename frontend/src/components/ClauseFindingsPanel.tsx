@@ -65,6 +65,10 @@ export function ClauseFindingsPanel({
   const [filter, setFilter] = useState<"all" | "risky" | "safe" | "critic">(
     "all"
   );
+  const effectiveFilter =
+    filter === "critic" && methodRun.critic_rejected_count === 0
+      ? "all"
+      : filter;
   const [search, setSearch] = useState("");
   const [diffMode, setDiffMode] = useState<"redline" | "side" | "clean">(
     "redline"
@@ -92,10 +96,10 @@ export function ClauseFindingsPanel({
 
   const filteredFindings = useMemo(() => {
     return methodRun.findings.filter((f) => {
-      if (filter === "risky" && !f.is_risky) return false;
-      if (filter === "safe" && f.is_risky) return false;
+      if (effectiveFilter === "risky" && !f.is_risky) return false;
+      if (effectiveFilter === "safe" && f.is_risky) return false;
       if (
-        filter === "critic" &&
+        effectiveFilter === "critic" &&
         f.critic_status !== "rejected_false_positive"
       )
         return false;
@@ -107,7 +111,7 @@ export function ClauseFindingsPanel({
       }
       return true;
     });
-  }, [methodRun.findings, filter, search, headingMap]);
+  }, [methodRun.findings, effectiveFilter, search, headingMap]);
 
   const resolvedRiskCount = useMemo(() => {
     return methodRun.findings.filter(
@@ -393,22 +397,34 @@ export function ClauseFindingsPanel({
                   },
                 ]
               : []),
-          ].map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilter(f.id)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11.5px] font-semibold transition cursor-pointer",
-                filter === f.id
-                  ? "badge-brand"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-              )}
-            >
-              <span>{f.label}</span>
-              <span className="font-mono text-[10.5px] opacity-80">{f.count}</span>
-            </button>
-          ))}
+          ].map((f) => {
+            const isActive = effectiveFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilter(f.id)}
+                className={cn(
+                  "relative inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer",
+                  isActive
+                    ? "text-[var(--brand-ink)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                )}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="findingsFilterPill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-lg badge-brand"
+                  />
+                )}
+                <span className="relative z-10">{f.label}</span>
+                <span className="relative z-10 font-mono text-[10.5px] opacity-80">
+                  {f.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="relative">

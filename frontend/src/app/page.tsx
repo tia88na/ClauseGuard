@@ -3,12 +3,14 @@ import { analyzeDocument } from "@/lib/server/analyzer";
 import { getRuntimeEnv } from "@/lib/server/env";
 import { checkFastApiHealth } from "@/lib/server/fastapi-bridge";
 import {
+  getAutomatedUnittestCount,
   getCuadManifest,
   getCuadSummaries,
   getDemoDocuments,
   getDemoDraftLabels,
   getDemoManifest,
   getHumanReviewTemplate,
+  getMeasuredBenchmarks,
   getVerificationSnapshot,
 } from "@/lib/server/repo-data";
 
@@ -28,9 +30,13 @@ export default async function HomePage() {
   });
 
   const verificationRaw = getVerificationSnapshot();
+  const automatedTestsCount = getAutomatedUnittestCount();
+  const benchmarks = getMeasuredBenchmarks();
   const initial: InitialAppData = {
     referenceDocuments,
     initialAnalysis,
+    benchmarks,
+    automatedTestsCount,
     runtime: {
       defaultModel: env.modelName,
       fastApiUrl: env.fastApiUrl,
@@ -47,14 +53,12 @@ export default async function HomePage() {
       cuad_summaries: getCuadSummaries(),
       verification: verificationRaw
         ? {
-            tests_run: Number(verificationRaw.tests_run ?? 39),
+            tests_run: automatedTestsCount,
             failures: Number(verificationRaw.failures ?? 0),
             errors: Number(verificationRaw.errors ?? 0),
             passed: Boolean(verificationRaw.passed ?? true),
             run_at_utc: String(verificationRaw.run_at_utc ?? ""),
-            model_evaluation_performed: Boolean(
-              verificationRaw.model_evaluation_performed ?? false
-            ),
+            model_evaluation_performed: Boolean(benchmarks),
           }
         : null,
     },

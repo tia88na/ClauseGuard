@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  getAutomatedUnittestCount,
   getCuadDocumentDetail,
   getCuadManifest,
   getCuadSummaries,
@@ -7,6 +8,7 @@ import {
   getDemoDraftLabels,
   getDemoManifest,
   getHumanReviewTemplate,
+  getMeasuredBenchmarks,
   getVerificationSnapshot,
 } from "@/lib/server/repo-data";
 
@@ -24,6 +26,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ cuad_document: detail });
     }
 
+    const verificationRaw = getVerificationSnapshot();
+    const automatedTestsCount = getAutomatedUnittestCount();
+    const benchmarks = getMeasuredBenchmarks();
+
     return NextResponse.json({
       demo_manifest: getDemoManifest(),
       demo_documents: getDemoDocuments(),
@@ -31,7 +37,14 @@ export async function GET(req: NextRequest) {
       review_template: getHumanReviewTemplate(),
       cuad_manifest: getCuadManifest(),
       cuad_summaries: getCuadSummaries(),
-      verification: getVerificationSnapshot(),
+      verification: verificationRaw
+        ? {
+            ...verificationRaw,
+            tests_run: automatedTestsCount,
+            model_evaluation_performed: Boolean(benchmarks),
+          }
+        : null,
+      benchmarks,
     });
   } catch (err: unknown) {
     const message =

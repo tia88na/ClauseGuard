@@ -52,16 +52,22 @@
 
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-card:
-    0 1px 3px rgba(15, 23, 42, 0.04),
+    0 1px 2px rgba(15, 23, 42, 0.04),
     0 10px 28px -14px rgba(15, 23, 42, 0.09);
   --shadow-elevated:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 4px 12px rgba(15, 23, 42, 0.05),
-    0 24px 48px -18px rgba(15, 23, 42, 0.14);
-  --shadow-brand: 0 8px 20px -6px rgba(37, 99, 235, 0.42);
+    0 24px 52px -18px rgba(15, 23, 42, 0.15);
+  --shadow-brand:
+    0 1px 2px rgba(37, 99, 235, 0.25),
+    0 10px 24px -6px rgba(37, 99, 235, 0.42);
+  --spotlight-color: rgba(37, 99, 235, 0.075);
+  --grid-line: rgba(15, 23, 42, 0.036);
 
   --hero-glow:
-    radial-gradient(ellipse 65% 50% at 20% 0%, rgba(37, 99, 235, 0.085), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 85% 5%, rgba(16, 185, 129, 0.075), transparent 60%);
+    radial-gradient(ellipse 68% 52% at 18% 0%, rgba(37, 99, 235, 0.095), transparent 64%),
+    radial-gradient(ellipse 56% 46% at 86% 4%, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(ellipse 40% 34% at 52% 14%, rgba(99, 102, 241, 0.06), transparent 62%);
 
   color-scheme: light;
 }
@@ -119,13 +125,19 @@
     0 1px 3px rgba(0, 0, 0, 0.35),
     0 14px 36px -18px rgba(0, 0, 0, 0.65);
   --shadow-elevated:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 8px 24px rgba(0, 0, 0, 0.45),
     0 28px 60px -20px rgba(0, 0, 0, 0.8);
-  --shadow-brand: 0 8px 24px -6px rgba(59, 130, 246, 0.45);
+  --shadow-brand:
+    0 1px 2px rgba(59, 130, 246, 0.35),
+    0 10px 26px -6px rgba(59, 130, 246, 0.48);
+  --spotlight-color: rgba(59, 130, 246, 0.14);
+  --grid-line: rgba(148, 163, 184, 0.055);
 
   --hero-glow:
-    radial-gradient(ellipse 65% 50% at 20% 0%, rgba(59, 130, 246, 0.14), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 85% 5%, rgba(16, 185, 129, 0.09), transparent 60%);
+    radial-gradient(ellipse 68% 52% at 18% 0%, rgba(59, 130, 246, 0.15), transparent 64%),
+    radial-gradient(ellipse 56% 46% at 86% 4%, rgba(16, 185, 129, 0.1), transparent 60%),
+    radial-gradient(ellipse 40% 34% at 52% 14%, rgba(99, 102, 241, 0.09), transparent 62%);
 
   color-scheme: dark;
 }
@@ -152,6 +164,51 @@ body {
 
 .hero-atmosphere {
   background-image: var(--hero-glow);
+  background-attachment: fixed;
+}
+
+.bg-legal-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, black 35%, transparent 100%);
+}
+
+.text-gradient-brand {
+  background-image: linear-gradient(120deg, #1d4ed8 0%, #2563eb 48%, #4f46e5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme="dark"] .text-gradient-brand {
+  background-image: linear-gradient(120deg, #60a5fa 0%, #3b82f6 50%, #818cf8 100%);
+}
+
+.btn-primary-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-110%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-primary-sheen:hover::after {
+  transform: translateX(130%) skewX(-18deg);
 }
 
 /* =========================================================
@@ -258,6 +315,35 @@ body {
 
 .animate-fresh-scan {
   animation: fresh-scan 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes status-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.animate-status-ring {
+  animation: status-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fresh-scan,
+  .animate-status-ring {
+    animation: none !important;
+  }
+  .btn-primary-sheen::after {
+    display: none;
+  }
 }
 
 /* Crisp scrollbars */

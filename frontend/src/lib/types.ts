@@ -188,3 +188,71 @@ export interface CuadDocumentDetail extends CuadDocumentSummary {
   raw_text: string;
   qa_records: CuadQaRecord[];
 }
+
+export interface MeasuredMethodBenchmark {
+  method: string;
+  method_id: AnalysisMethodId;
+  contracts_ok: number;
+  contracts_failed: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  false_positive_rate: number;
+  tp: number;
+  fp: number;
+  fn: number;
+  tn: number;
+  avg_latency_s: number;
+  avg_prompt_tokens: number;
+  avg_completion_tokens: number;
+  avg_cost_usd: number;
+  total_retries: number;
+}
+
+export interface MeasuredCuadSummary {
+  model: string;
+  contracts_ok: number;
+  contracts_failed: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  false_positive_rate: number;
+  evidence_overlap_rate: number;
+  avg_latency_s: number;
+  avg_cost_usd: number;
+  failed_id: string;
+}
+
+export interface MeasuredCuadCategory {
+  category: string;
+  gold_positive_contracts: number;
+  tp: number;
+  fp: number;
+  fn: number;
+  precision: number;
+  recall: number;
+  f1: number;
+}
+
+export interface MeasuredHumanComparison {
+  contracts: number;
+  clauses: number;
+  risky_clauses: number;
+  human_correct: number;
+  human_risky_found: number;
+  human_false_alarms: number;
+  human_avg_seconds: number;
+  system_correct: number;
+  system_risky_found: number;
+  system_false_alarms: number;
+  system_avg_seconds: number;
+  system_method: string;
+}
+
+export interface RepoMeasuredBenchmarks {
+  turkish_methods: MeasuredMethodBenchmark[];
+  cuad_summary: MeasuredCuadSummary | null;
+  cuad_categories: MeasuredCuadCategory[];
+  human_vs_system: MeasuredHumanComparison | null;
+  source_note: string;
+}

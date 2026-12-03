@@ -498,8 +498,8 @@ export function DatasetCuadExplorer({
                     Component Test Suite
                   </div>
                   <div className="mt-1 font-mono text-2xl font-bold">
-                    {dataset.verification?.tests_run ?? 17}/
-                    {dataset.verification?.tests_run ?? 17}
+                    {dataset.verification?.tests_run ?? 38}/
+                    {dataset.verification?.tests_run ?? 38}
                   </div>
                 </div>
                 <div className="rounded-xl badge-brand p-4">

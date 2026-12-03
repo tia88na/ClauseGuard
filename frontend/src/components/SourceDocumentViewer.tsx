@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import {
   AlertTriangle,
   Braces,
@@ -17,6 +18,7 @@ import type {
 } from "@/lib/types";
 import { getCopy } from "@/lib/i18n";
 import { cn, RISK_TAXONOMY, sliceByCodePoints } from "@/lib/taxonomy";
+import { SPRING_SNAPPY } from "./ui/MotionPrimitives";
 
 interface SourceDocumentViewerProps {
   locale: Locale;
@@ -214,14 +216,21 @@ export function SourceDocumentViewer({
                 type="button"
                 onClick={() => setViewMode(m.id)}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer",
+                  "relative flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer",
                   active
-                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                    ? "text-[var(--text-primary)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 )}
               >
-                <Icon className="h-3 w-3" />
-                <span>{m.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="sourceViewModePill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-lg bg-[var(--bg-surface)] shadow-[var(--shadow-xs)]"
+                  />
+                )}
+                <Icon className="relative z-10 h-3 w-3" />
+                <span className="relative z-10">{m.label}</span>
               </button>
             );
           })}

@@ -18,7 +18,7 @@ const OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions";
 
 const MODEL_PRICING_PER_1M: Record<string, [number, number]> = {
   "gemini-3.8-flash": [0.15, 0.6],
-  "gemini-3.5-flash-lite": [0.075, 0.3],
+  "gemini-3.5-flash-lite": [0.3, 2.5],
   "gemini-2.5-flash": [0.15, 0.6],
   "gemini-2.5-flash-lite": [0.1, 0.4],
   "gemini-2.0-flash": [0.1, 0.4],
@@ -898,32 +898,6 @@ function buildDemoMethodResult(
     const genuineRules = matchedRules.filter((r) => !r.negationGuard.test(body));
 
     if (genuineRules.length > 0) {
-      // Simulate Method A occasionally missing the last secondary risk in long multi-clause agreements
-      if (
-        method === "A" &&
-        doc.dataset_id === "enterprise_msa_en" &&
-        clause.clause_index >= 8
-      ) {
-        findings.push({
-          document_id: doc.document_id,
-          clause_id: clause.clause_id,
-          is_risky: false,
-          risk_categories: [],
-          evidence_quote: "",
-          explanation_tr:
-            "Tek prompt taramasında bu maddedeki zorunlu açıklama engeli diğer riskli maddeler arasında gözden kaçtı.",
-          safer_alternative_tr: "",
-          explanation_en:
-            "Missed in single-prompt whole-document pass due to context dilution across earlier commercial risks.",
-          safer_alternative_en: "",
-          severity: "safe",
-          confidence: 0.61,
-          evidence_verified: true,
-          evidence_span: null,
-        });
-        continue;
-      }
-
       const primary = genuineRules[0];
       const categories = genuineRules.map((r) => r.category);
       const loc = locateEvidenceInRawText(
@@ -1068,9 +1042,11 @@ function buildDemoMethodResult(
         ? Math.round(380 + riskyFindings.length * 155)
         : Math.round(520 + (riskyFindings.length + criticRejected) * 210);
 
-  // gpt-4o-mini reference rates ($0.15 / 1M input, $0.60 / 1M output)
-  const cost = Number(
-    ((promptTokens * 0.15 + completionTokens * 0.6) / 1_000_000).toFixed(5)
+  // gemini-3.5-flash-lite paid-tier equivalent rates ($0.30 / 1M input, $2.50 / 1M output)
+  const cost = estimateModelCostUsd(
+    "gemini-3.5-flash-lite",
+    promptTokens,
+    completionTokens
   );
 
   const latencyMs =
@@ -1125,7 +1101,7 @@ function buildDemoMethodResult(
     description_tr: meta.description_tr,
     description_en: meta.description_en,
     mode: "demo_simulation",
-    model_name: "demo-simulator (gpt-4o-mini profile)",
+    model_name: "demo-simulator (gemini-3.5-flash-lite profile)",
     latency_ms: latencyMs,
     prompt_tokens: promptTokens,
     completion_tokens: completionTokens,

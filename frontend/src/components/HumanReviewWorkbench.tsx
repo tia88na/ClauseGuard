@@ -260,7 +260,13 @@ export function HumanReviewWorkbench({
                       {clause.clause_id}
                     </span>
                     <span className="rounded-md badge-neutral px-2 py-0.5 text-[10.5px] font-medium">
-                      Party: {activeDoc.perspective}
+                      {locale === "en" ? "Party" : "Taraf"}:{" "}
+                      {locale === "en"
+                        ? (activeDoc.dataset_id
+                            ? DEMO_MATTER_LABELS[activeDoc.dataset_id]
+                                ?.perspective_en
+                            : undefined) || activeDoc.perspective
+                        : activeDoc.perspective}
                     </span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--text-primary)]">

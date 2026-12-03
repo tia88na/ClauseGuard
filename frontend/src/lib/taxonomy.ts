@@ -205,18 +205,6 @@ export const DEMO_MATTER_LABELS: Record<
     highlight_note_en?: string;
   }
 > = {
-  enterprise_msa_en: {
-    title_en: "Master Cloud Services Agreement (Enterprise MSA)",
-    category_en: "SaaS / Enterprise MSA",
-    perspective_en: "Client",
-    highlight_note_en: "English Reference • Critic Hard Negative (Art. 3)",
-  },
-  enterprise_nda_en: {
-    title_en: "Mutual Enterprise Non-Disclosure Agreement",
-    category_en: "Confidentiality / NDA",
-    perspective_en: "Receiving Party",
-    highlight_note_en: "English Reference • Critic Hard Negative (Sec. 3)",
-  },
   kira_01: {
     title_en: "Residential Lease Agreement (TR Corpus · kira_01)",
     category_en: "Real Estate / Lease",
