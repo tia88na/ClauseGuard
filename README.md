@@ -108,22 +108,26 @@ MODEL_NAME=gemini-3.5-flash-lite
 
 ## Run
 
-Two servers are needed. Start the backend first and leave it running:
+One command starts both servers:
 
 ```bash
-python -m uvicorn src.api:app --port 8000
+run.bat          # Windows
+./run.sh         # macOS / Linux
 ```
 
-Then, in a second terminal:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
+It creates the virtual environment, installs the Python and frontend
+dependencies on first use, starts the FastAPI service on port 8000 and the
+Next.js interface on port 3000. It stops with an error if `.env` is missing.
 
 Open http://localhost:3000 and pick a contract, or upload your own.
 The FastAPI documentation is at http://localhost:8000/docs.
+
+To start the two servers yourself instead:
+
+```bash
+python -m uvicorn src.api:app --port 8000     # terminal 1
+cd frontend && npm install && npm run dev     # terminal 2
+```
 
 **Check the badge before trusting a number.** When the backend is reachable the
 result is labelled `FastAPI Live`. If it is not, the interface falls back to a
