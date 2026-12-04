@@ -205,6 +205,12 @@ export const DEMO_MATTER_LABELS: Record<
     highlight_note_en?: string;
   }
 > = {
+  saas_en_01: {
+    title_en: "Enterprise SaaS Agreement (English Demo · saas_en_01)",
+    category_en: "SaaS / Data Processing",
+    perspective_en: "Customer",
+    highlight_note_en: "Synthetic English demo · not a benchmark sample",
+  },
   kira_01: {
     title_en: "Residential Lease Agreement (TR Corpus · kira_01)",
     category_en: "Real Estate / Lease",

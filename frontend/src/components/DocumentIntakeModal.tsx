@@ -31,25 +31,6 @@ interface DocumentIntakeModalProps {
   onDocumentProcessed: (doc: ProcessedDocument) => void;
 }
 
-const SAMPLE_ENGLISH_PASTE = `ENTERPRISE DATA PROCESSING & SaaS AGREEMENT
-
-Synthetic Reference Draft for Risk Auditing.
-
-Article 1 - Services and License
-Vendor grants Customer a non-exclusive license to access the Enterprise Compliance Suite during the Subscription Term.
-
-Article 2 - Unilateral Fee Escalation
-Vendor may unilaterally modify annual subscription rates or impose infrastructure surcharges at its sole discretion without cap or advance consent; Customer may not terminate for convenience following a rate increase.
-
-Article 3 - Protective Pricing Limitation
-Vendor cannot unilaterally change contracted onboarding milestones, and any fee adjustment for optional modules requires mutual written consent of both parties.
-
-Article 4 - Liability Disclaimer and Waiver
-Vendor disclaims all liability even for data destruction arising from Vendor's gross negligence, and Customer waives all claims and billing dispute rights in advance.
-
-Article 5 - Termination and Forfeiture
-Vendor may terminate immediately without notice or cause, and all prepaid annual fees for unused periods are unconditionally forfeited and non-refundable.`;
-
 export function DocumentIntakeModal({
   open,
   onClose,
@@ -67,6 +48,7 @@ export function DocumentIntakeModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const englishSample = referenceDocuments.find((doc) => doc.dataset_id === "saas_en_01");
 
   async function processFile(file: File) {
     setError(null);
@@ -291,9 +273,11 @@ export function DocumentIntakeModal({
                     />
                     <button
                       type="button"
+                      disabled={!englishSample}
                       onClick={() => {
-                        setPastedText(SAMPLE_ENGLISH_PASTE);
-                        setFileName("enterprise_dpa_saas.txt");
+                        if (!englishSample) return;
+                        setPastedText(englishSample.raw_text);
+                        setFileName(englishSample.source_name);
                       }}
                       className="inline-flex items-center gap-1.5 rounded-lg badge-brand px-3 py-1.5 text-xs font-semibold hover:brightness-95 transition cursor-pointer"
                     >

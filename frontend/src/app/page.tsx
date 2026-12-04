@@ -11,6 +11,7 @@ import {
   getDemoManifest,
   getHumanReviewTemplate,
   getMeasuredBenchmarks,
+  getReferenceDocuments,
   getVerificationSnapshot,
 } from "@/lib/server/repo-data";
 
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const demoDocuments = getDemoDocuments();
-  const referenceDocuments = [...demoDocuments];
+  const referenceDocuments = getReferenceDocuments();
   const firstDoc = referenceDocuments[0];
 
   const env = getRuntimeEnv();

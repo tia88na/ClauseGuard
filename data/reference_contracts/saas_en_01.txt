@@ -1,0 +1,18 @@
+ENTERPRISE DATA PROCESSING & SaaS AGREEMENT
+
+Synthetic Reference Draft for Risk Auditing.
+
+Article 1 - Services and License
+Vendor grants Customer a non-exclusive license to access the Enterprise Compliance Suite during the Subscription Term.
+
+Article 2 - Unilateral Fee Escalation
+Vendor may unilaterally modify annual subscription rates or impose infrastructure surcharges at its sole discretion without cap or advance consent; Customer may not terminate for convenience following a rate increase.
+
+Article 3 - Protective Pricing Limitation
+Vendor cannot unilaterally change contracted onboarding milestones, and any fee adjustment for optional modules requires mutual written consent of both parties.
+
+Article 4 - Liability Disclaimer and Waiver
+Vendor disclaims all liability even for data destruction arising from Vendor's gross negligence, and Customer waives all claims and billing dispute rights in advance.
+
+Article 5 - Termination and Forfeiture
+Vendor may terminate immediately without notice or cause, and all prepaid annual fees for unused periods are unconditionally forfeited and non-refundable.

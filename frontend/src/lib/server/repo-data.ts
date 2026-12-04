@@ -78,8 +78,16 @@ export function getDemoDocuments(): ProcessedDocument[] {
   return cachedDemoDocs;
 }
 
-export function getDemoDocumentById(idOrDatasetId: string): ProcessedDocument | null {
-  const docs = getDemoDocuments();
+/** UI examples include an English reference without changing the labelled TR corpus. */
+export function getReferenceDocuments(): ProcessedDocument[] {
+  return [
+    ...getDemoDocuments(),
+    readJson<ProcessedDocument>("data/reference_contracts/saas_en_01.json"),
+  ];
+}
+
+export function getReferenceDocumentById(idOrDatasetId: string): ProcessedDocument | null {
+  const docs = getReferenceDocuments();
   return (
     docs.find(
       (d) => d.dataset_id === idOrDatasetId || d.document_id === idOrDatasetId
