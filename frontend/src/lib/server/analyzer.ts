@@ -566,7 +566,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     category: "unilateral_change",
     severity: "high",
     pattern:
-      /(tek tarafl[ıi].{0,45}(art[ıi]r|değiştir|ek bedel|güncelle)|unilateral(ly)?.{0,35}(modify|change|increase|amend)|sole discretion.{0,35}(fee|price|rate|terms))/i,
+      /(tek tarafl[ıi].{0,45}(art[ıi]r|değiştir|ek bedel|güncelle)|unilateral(ly)?.{0,35}(modify|change|increase|amend)|sole discretion.{0,35}(fee|price|rate|terms)|increase (?:the )?(?:rent|fee|price|rate).{0,80}(?:at any time|by any amount|sole discretion|without.{0,25}consent))/i,
     negationGuard:
       /(değiştiremez|art[ıi]ramaz|yap[ıi]lamaz|yaz[ıi]l[ıi]\s+(onay|kabul)|karş[ıi]l[ıi]kl[ıi]\s+anlaşma|mutual written consent|cannot unilaterally)/i,
     explanation_tr:
@@ -582,7 +582,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     category: "unlimited_liability",
     severity: "high",
     pattern:
-      /(tutar s[ıi]n[ıi]r[ıi] olmaks[ıi]z[ıi]n|s[ıi]n[ıi]rs[ıi]z.{0,25}(sorumluluk|zarar|tazminat)|kusuru bulunmasa bile|unlimited liability|without (any )?(cap|limit).{0,30}(damage|liability)|uncapped)/i,
+      /(tutar s[ıi]n[ıi]r[ıi] olmaks[ıi]z[ıi]n|s[ıi]n[ıi]rs[ıi]z.{0,25}(sorumluluk|zarar|tazminat)|kusuru bulunmasa bile|unlimited liability|without (any )?(cap|limit).{0,30}(damage|liability)|uncapped|no monetary limit|even when.{0,35}not at fault)/i,
     negationGuard: /(üst s[ıi]n[ıi]r[ıi]n[ıi] aşamaz|s[ıi]n[ıi]rl[ıi]d[ıi]r|capped at|shall not exceed)/i,
     explanation_tr:
       "Kusur şartı veya mali tavan bulunmaksızın geniş ve sınırsız tazminat sorumluluğu yüklenmektedir.",
@@ -597,7 +597,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     category: "unconditional_forfeiture",
     severity: "high",
     pattern:
-      /(iade talep edilemez|tamam[ıi].{0,25}kal[ıi]r|ödenmiş bütün bedeller.{0,25}kal[ıi]r|non-?refundable.{0,30}(even if|regardless|forfeit)|unconditional(ly)? forfeit)/i,
+      /(iade talep edilemez|tamam[ıi].{0,25}kal[ıi]r|ödenmiş bütün bedeller.{0,25}kal[ıi]r|non-?refundable.{0,95}(even if|regardless|forfeit|retained)|unconditional(ly)? forfeit)/i,
     negationGuard: /(eksiksiz iade edilir|pro-?rata refund|iade olunur)/i,
     explanation_tr:
       "Yükümlülükler ifa edilse veya hizmet alınmasa dahi teminat ya da peşin ödenen bedellerin koşulsuz alıkonulması öngörülmektedir.",
@@ -612,7 +612,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     category: "disproportionate_penalty",
     severity: "high",
     pattern:
-      /(cezai şart|zarar oluşup oluşmadığına bak[ıi]lmaks[ıi]z[ıi]n|üst s[ıi]n[ıi]r uygulanmaz|her olay için.{0,25}(TL|USD|EUR|\$)|liquidated damages.{0,95}no cap)/i,
+      /(cezai şart|zarar oluşup oluşmadığına bak[ıi]lmaks[ıi]z[ıi]n|üst s[ıi]n[ıi]r uygulanmaz|her olay için.{0,25}(TL|USD|EUR|\$)|liquidated damages.{0,95}no cap|must pay.{0,35}(?:USD|EUR|\$).{0,60}regardless of whether any loss|no aggregate limit applies)/i,
     negationGuard: /(makul.{0,20}üst s[ıi]n[ıi]r|reasonable cap)/i,
     explanation_tr:
       "Fiili zararla orantısız, yüksek sabit cezai şart ve üst sınır yokluğu ciddi mali tehlike yaratmaktadır.",
@@ -627,7 +627,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     category: "broad_ip_transfer",
     severity: "high",
     pattern:
-      /(önce geliştirdiği|önceden oluşturduğu|bağımsız geliştireceği|tüm.{0,20}(yaz[ıi]l[ıi]m|eser|taslak|fikri).{0,35}(geçer|sahip olur|devredilir)|all pre-?existing.{0,45}(software|ip|intellectual property)|unrelated.{0,40}works.{0,45}assign)/i,
+      /(önce geliştirdiği|önceden oluşturduğu|bağımsız geliştireceği|tüm.{0,20}(yaz[ıi]l[ıi]m|eser|taslak|fikri).{0,35}(geçer|sahip olur|devredilir)|all pre-?existing.{0,45}(software|ip|intellectual property)|unrelated.{0,40}works.{0,45}assign|(?:works created.{0,55}before this project|independently created future works).{0,70}exclusive property)/i,
     negationGuard: /(mülkiyetinde kal[ıi]r|üreticide kal[ıi]r|retains ownership|excluded from assignment)/i,
     explanation_tr:
       "Sözleşmeyle ilgisiz mevcut (background) fikri mülkiyet veya gelecekteki bağımsız çalışmaların karşı tarafa devri riski bulunmaktadır.",
@@ -642,7 +642,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     category: "mandatory_disclosure_block",
     severity: "high",
     pattern:
-      /(yetkili makam.{0,40}(aç[ıi]klayamaz|hiçbir istisna)|mahkeme karar[ıi].{0,35}aç[ıi]klayamaz|may not disclose.{0,45}(court order|compelled|subpoena)|compelled by.{0,35}(law|court order|subpoena))/i,
+      /(yetkili makam.{0,40}(aç[ıi]klayamaz|hiçbir istisna)|mahkeme karar[ıi].{0,35}aç[ıi]klayamaz|may not disclose.{0,45}(court order|compelled|subpoena)|may never disclose.{0,80}(court|authority)|compelled by.{0,35}(law|court order|subpoena)|required by a court.{0,60}no exception)/i,
     negationGuard: /(yaln[ıi]zca gereken bilgiler aç[ıi]klan[ıi]r|izin verildiği ölçüde|minimum extent required by law)/i,
     explanation_tr:
       "Yasal veya mahkeme kaynaklı zorunlu açıklamalar için dahi istisna bırakılmayarak hukuki çatışma yaratılmaktadır.",
@@ -657,7 +657,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     category: "blanket_waiver",
     severity: "high",
     pattern:
-      /(önceden vazgeçer|her türlü talep hakk[ıi]ndan|hiçbir itiraz.{0,25}isteyemez|ağ[ıi]r hatas[ıi]yla.{0,30}sorumluluk üstlenmez|waives all.{0,25}(claims|rights|objections)|gross negligence.{0,25}no liability)/i,
+      /(önceden vazgeçer|her türlü talep hakk[ıi]ndan|hiçbir itiraz.{0,25}isteyemez|ağ[ıi]r hatas[ıi]yla.{0,30}sorumluluk üstlenmez|waives all.{0,25}(claims|rights|objections)|gross negligence.{0,25}no liability|disclaims all liability.{0,60}gross negligence)/i,
     negationGuard: /(itiraz hakk[ıi] sakl[ıi]d[ıi]r|retains the right to dispute)/i,
     explanation_tr:
       "İtiraz, inceleme veya ağır kusurdan doğan yasal başvuru haklarından kapsamlı peşin feragat içermektedir.",
@@ -672,7 +672,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     category: "asymmetric_termination",
     severity: "high",
     pattern:
-      /(bildirimsiz.{0,25}sona erdir|hiçbir koşulda.{0,25}(iptal edemez|feshedemez)|terminate immediately without notice.{0,40}(cannot|may not) terminate)/i,
+      /(bildirimsiz.{0,25}sona erdir|hiçbir koşulda.{0,25}(iptal edemez|feshedemez)|terminate immediately without notice(?:\s+or\s+cause)?|may not terminate for convenience following)/i,
     negationGuard: /(her iki taraf|karş[ıi]l[ıi]kl[ıi]|either party may terminate)/i,
     explanation_tr:
       "Fesih yetkisi tek taraflı ve dengesiz düzenlenmiş; karşı tarafın sözleşmeden çıkış hakkı kısıtlanmıştır.",
@@ -891,11 +891,12 @@ function buildDemoMethodResult(
       }
     }
 
-    // Dynamic bilingual heuristic check for custom uploaded/pasted contracts
+    // Dynamic bilingual heuristic check for custom uploaded/pasted & English demo PDF contracts
     const body = extractBodyText(clause);
-    const matchedRules = HEURISTIC_RULES.filter((r) => r.pattern.test(body));
-    const negatedRules = matchedRules.filter((r) => r.negationGuard.test(body));
-    const genuineRules = matchedRules.filter((r) => !r.negationGuard.test(body));
+    const bodyNorm = body.replace(/\s+/g, " ");
+    const matchedRules = HEURISTIC_RULES.filter((r) => r.pattern.test(bodyNorm));
+    const negatedRules = matchedRules.filter((r) => r.negationGuard.test(bodyNorm));
+    const genuineRules = matchedRules.filter((r) => !r.negationGuard.test(bodyNorm));
 
     if (genuineRules.length > 0) {
       const primary = genuineRules[0];

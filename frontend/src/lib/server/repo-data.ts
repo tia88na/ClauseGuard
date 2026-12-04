@@ -15,6 +15,7 @@ import type {
   ProcessedDocument,
   RepoMeasuredBenchmarks,
 } from "../types";
+import { processUploadedBuffer } from "./processor";
 
 function resolveRepoRoot(): string {
   const candidates = [
@@ -48,8 +49,90 @@ function readJsonl<T>(relPath: string): T[] {
 }
 
 let cachedDemoDocs: ProcessedDocument[] | null = null;
+let cachedEnglishDemoDocs: ProcessedDocument[] | null = null;
 let cachedDemoLabels: DemoLabelRecord[] | null = null;
 let cachedCuadSummaries: CuadDocumentSummary[] | null = null;
+
+const ENGLISH_DEMO_SPECS: Array<{
+  file: string;
+  dataset_id: string;
+  contract_type: "kira" | "nda" | "hizmet";
+  perspective: string;
+}> = [
+  {
+    file: "saas_en_01.pdf",
+    dataset_id: "saas_en_01",
+    contract_type: "hizmet",
+    perspective: "Customer",
+  },
+  {
+    file: "lease_en_01.pdf",
+    dataset_id: "lease_en_01",
+    contract_type: "kira",
+    perspective: "Tenant",
+  },
+  {
+    file: "nda_en_01.pdf",
+    dataset_id: "nda_en_01",
+    contract_type: "nda",
+    perspective: "Receiving Party",
+  },
+];
+
+/**
+ * Loads the committed English PDF demo agreements from `data/demo_contracts/`
+ * without altering the canonical 6-document Turkish benchmark corpus.
+ */
+export async function getEnglishDemoDocuments(): Promise<ProcessedDocument[]> {
+  if (cachedEnglishDemoDocs) return cachedEnglishDemoDocs;
+
+  const loaded: ProcessedDocument[] = [];
+  for (const spec of ENGLISH_DEMO_SPECS) {
+    const pdfPath = path.join(
+      /*turbopackIgnore: true*/ REPO_ROOT,
+      "data",
+      "demo_contracts",
+      spec.file
+    );
+    if (!fs.existsSync(/*turbopackIgnore: true*/ pdfPath)) continue;
+    try {
+      const buf = fs.readFileSync(/*turbopackIgnore: true*/ pdfPath);
+      const doc = await processUploadedBuffer(buf, spec.file, "en");
+      loaded.push({
+        ...doc,
+        dataset_id: spec.dataset_id,
+        split: "demo",
+        contract_type: spec.contract_type,
+        perspective: spec.perspective,
+        language: "en",
+        synthetic: true,
+      });
+    } catch {
+      // Skip unreadable file safely without disrupting canonical corpus
+    }
+  }
+  cachedEnglishDemoDocs = loaded;
+  return loaded;
+}
+
+export async function getReferenceDocuments(): Promise<ProcessedDocument[]> {
+  const [enDocs, trDocs] = await Promise.all([
+    getEnglishDemoDocuments(),
+    Promise.resolve(getDemoDocuments()),
+  ]);
+  return [...enDocs, ...trDocs];
+}
+
+export async function getReferenceDocumentById(
+  idOrDatasetId: string
+): Promise<ProcessedDocument | null> {
+  const docs = await getReferenceDocuments();
+  return (
+    docs.find(
+      (d) => d.dataset_id === idOrDatasetId || d.document_id === idOrDatasetId
+    ) ?? null
+  );
+}
 
 export function getDemoManifest(): {
   documents: number;

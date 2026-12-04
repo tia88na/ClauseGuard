@@ -529,17 +529,68 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
                         Uploaded: {activeDocument.source_name}
                       </option>
                     )}
-                    {initial.referenceDocuments.map((doc) => {
-                      const m = doc.dataset_id
-                        ? DEMO_MATTER_LABELS[doc.dataset_id]
-                        : undefined;
-                      return (
-                        <option key={doc.document_id} value={doc.document_id}>
-                          {m?.title_en || doc.source_name}
-                        </option>
-                      );
-                    })}
+                    {initial.referenceDocuments.some(
+                      (d) => d.language === "en"
+                    ) && (
+                      <optgroup
+                        label={`English Demo Contracts (${
+                          initial.referenceDocuments.filter(
+                            (d) => d.language === "en"
+                          ).length
+                        })`}
+                      >
+                        {initial.referenceDocuments
+                          .filter((d) => d.language === "en")
+                          .map((doc) => {
+                            const m = doc.dataset_id
+                              ? DEMO_MATTER_LABELS[doc.dataset_id]
+                              : undefined;
+                            return (
+                              <option
+                                key={doc.document_id}
+                                value={doc.document_id}
+                              >
+                                {m?.title_en || doc.source_name}
+                              </option>
+                            );
+                          })}
+                      </optgroup>
+                    )}
+                    <optgroup
+                      label={`Turkish Benchmark Corpus (${
+                        initial.referenceDocuments.filter(
+                          (d) => d.language !== "en"
+                        ).length
+                      })`}
+                    >
+                      {initial.referenceDocuments
+                        .filter((d) => d.language !== "en")
+                        .map((doc) => {
+                          const m = doc.dataset_id
+                            ? DEMO_MATTER_LABELS[doc.dataset_id]
+                            : undefined;
+                          return (
+                            <option
+                              key={doc.document_id}
+                              value={doc.document_id}
+                            >
+                              {m?.title_en || doc.source_name}
+                            </option>
+                          );
+                        })}
+                    </optgroup>
                   </select>
+
+                  <span
+                    className={cn(
+                      "rounded-md px-2 py-1 font-mono text-[10.5px] font-bold uppercase",
+                      activeDocument.language === "en"
+                        ? "badge-brand"
+                        : "badge-neutral"
+                    )}
+                  >
+                    {activeDocument.language.toUpperCase()}
+                  </span>
 
                   {activeMatterMeta?.highlight_note_en && (
                     <span className="rounded-full badge-critic px-3 py-1 text-[11px] font-semibold">

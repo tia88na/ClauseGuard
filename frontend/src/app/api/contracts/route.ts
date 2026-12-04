@@ -2,16 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { getRuntimeEnv } from "@/lib/server/env";
 import { checkFastApiHealth } from "@/lib/server/fastapi-bridge";
 import {
-  getDemoDocumentById,
-  getDemoDocuments,
   getDemoManifest,
+  getReferenceDocumentById,
+  getReferenceDocuments,
 } from "@/lib/server/repo-data";
 
 export async function GET(req: NextRequest) {
   try {
     const id = req.nextUrl.searchParams.get("id");
     if (id) {
-      const doc = getDemoDocumentById(id);
+      const doc = await getReferenceDocumentById(id);
       if (!doc) {
         return NextResponse.json(
           { error: `Contract not found: ${id}` },
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     }
 
     const manifest = getDemoManifest();
-    const documents = getDemoDocuments();
+    const documents = await getReferenceDocuments();
     const env = getRuntimeEnv();
     const fastApi = await checkFastApiHealth(env.fastApiUrl, 450);
 

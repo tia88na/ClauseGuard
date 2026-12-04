@@ -205,6 +205,24 @@ export const DEMO_MATTER_LABELS: Record<
     highlight_note_en?: string;
   }
 > = {
+  saas_en_01: {
+    title_en: "Enterprise SaaS & DPA Agreement (EN Demo · saas_en_01)",
+    category_en: "SaaS / Data Processing",
+    perspective_en: "Customer",
+    highlight_note_en: "English PDF · Critic Hard Negative (Art. 3)",
+  },
+  lease_en_01: {
+    title_en: "Residential Lease Agreement (EN Demo · lease_en_01)",
+    category_en: "Real Estate / Lease",
+    perspective_en: "Tenant",
+    highlight_note_en: "English PDF · 3 Planted Risks",
+  },
+  nda_en_01: {
+    title_en: "Technical Evaluation NDA (EN Demo · nda_en_01)",
+    category_en: "Confidentiality / NDA",
+    perspective_en: "Receiving Party",
+    highlight_note_en: "English PDF · 3 Planted Risks",
+  },
   kira_01: {
     title_en: "Residential Lease Agreement (TR Corpus · kira_01)",
     category_en: "Real Estate / Lease",

@@ -11,6 +11,7 @@ import {
   getDemoManifest,
   getHumanReviewTemplate,
   getMeasuredBenchmarks,
+  getReferenceDocuments,
   getVerificationSnapshot,
 } from "@/lib/server/repo-data";
 
@@ -18,14 +19,14 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const demoDocuments = getDemoDocuments();
-  const referenceDocuments = [...demoDocuments];
-  const firstDoc = referenceDocuments[0];
+  const referenceDocuments = await getReferenceDocuments();
+  const firstDoc = referenceDocuments[0] ?? demoDocuments[0];
 
   const env = getRuntimeEnv();
   const fastApi = await checkFastApiHealth(env.fastApiUrl, 400);
 
   const initialAnalysis = await analyzeDocument(firstDoc, {
-    perspective: firstDoc.perspective || "kiracı",
+    perspective: firstDoc.perspective || "Customer",
     forceDemo: true,
   });
 

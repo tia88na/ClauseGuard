@@ -39,6 +39,7 @@ import {
   EASE_FRESH,
   FreshCard,
   LiveStatusDot,
+  SPRING_SNAPPY,
   StaggerContainer,
   StaggerItem,
 } from "./ui/MotionPrimitives";
@@ -59,7 +60,9 @@ const SPECIMEN_INTERVAL_MS = 5600;
 
 const LIVE_SPECIMENS: Array<{
   id: string;
+  datasetId: string;
   file: string;
+  lang: "EN" | "TR";
   clause: string;
   categoryId: RiskCategoryId;
   offset: string;
@@ -71,49 +74,90 @@ const LIVE_SPECIMENS: Array<{
   footer: string;
 }> = [
   {
+    id: "saas-en-a2",
+    datasetId: "saas_en_01",
+    file: "saas_en_01.pdf",
+    lang: "EN",
+    clause: "Article 2 — Unilateral Fee Escalation",
+    categoryId: "unilateral_change",
+    offset: "raw_text[241:496]",
+    status: "flagged",
+    quote:
+      "Vendor may unilaterally modify annual subscription rates or impose infrastructure surcharges at its sole discretion without cap or advance consent; Customer may not terminate for convenience following a rate increase.",
+    resolutionTitleEn: "Safer Counter-Proposal (EN Clause)",
+    resolutionTitleTr: "Güvenli Karşı Öneri (EN Madde)",
+    resolution:
+      "Any modification to pricing or material terms requires at least 30 days' prior written notice and mutual written agreement of both parties; Customer retains the right to terminate prior to any rate change.",
+    footer: "English Demo PDF: saas_en_01 · Party: Customer · Offset Grounded",
+  },
+  {
+    id: "saas-en-a3",
+    datasetId: "saas_en_01",
+    file: "saas_en_01.pdf",
+    lang: "EN",
+    clause: "Article 3 — Protective Pricing Limitation",
+    categoryId: "unilateral_change",
+    offset: "raw_text[497:699]",
+    status: "critic_cleared",
+    quote:
+      "Vendor cannot unilaterally change contracted onboarding milestones, and any fee adjustment for optional modules requires mutual written consent of both parties.",
+    resolutionTitleEn: "Critic Verification — False Positive Blocked",
+    resolutionTitleTr: "Eleştirmen Doğrulaması — Yanlış Pozitif Elendi",
+    resolution:
+      "Protective negation ('cannot unilaterally change') and mutual written consent guard confirmed. Stage 2 Critic overturned Stage 1 surface-keyword flag.",
+    footer: "English Demo PDF: saas_en_01 · Stage 2 Critic · Hard Negative",
+  },
+  {
+    id: "lease-en-a5",
+    datasetId: "lease_en_01",
+    file: "lease_en_01.pdf",
+    lang: "EN",
+    clause: "Article 5 — Security Deposit",
+    categoryId: "unconditional_forfeiture",
+    offset: "raw_text[863:1081]",
+    status: "flagged",
+    quote:
+      "The tenant will pay a USD 2,000 deposit. The entire deposit is non-refundable and will be retained by the landlord even if all obligations are fulfilled and no damage or unpaid rent exists.",
+    resolutionTitleEn: "Safer Counter-Proposal (EN Clause)",
+    resolutionTitleTr: "Güvenli Karşı Öneri (EN Madde)",
+    resolution:
+      "Prepaid fees for unused periods and security deposits (absent documented damage or arrears) shall be refunded in full within 15 business days of termination.",
+    footer: "English Demo PDF: lease_en_01 · Party: Tenant · Offset Grounded",
+  },
+  {
+    id: "nda-en-a7",
+    datasetId: "nda_en_01",
+    file: "nda_en_01.pdf",
+    lang: "EN",
+    clause: "Article 7 — Required Disclosures",
+    categoryId: "mandatory_disclosure_block",
+    offset: "raw_text[1422:1599]",
+    status: "flagged",
+    quote:
+      "The recipient may never disclose any information, even when disclosure is required by a court or competent authority. No exception is available.",
+    resolutionTitleEn: "Safer Counter-Proposal (EN Clause)",
+    resolutionTitleTr: "Güvenli Karşı Öneri (EN Madde)",
+    resolution:
+      "Disclosures strictly required by applicable law, court order, or regulatory mandate are permitted to the minimum extent required, with prompt prior written notice where legally allowed.",
+    footer:
+      "English Demo PDF: nda_en_01 · Party: Receiving Party · Offset Grounded",
+  },
+  {
     id: "kira01-m3",
+    datasetId: "kira_01",
     file: "kira_01.pdf",
-    clause: "Madde 3 — Kira Bedeli ve Artış (doc_e6e48622169b90d119df:c0004)",
+    lang: "TR",
+    clause: "Madde 3 — Kira Bedeli ve Artış (TR Corpus)",
     categoryId: "unilateral_change",
     offset: "raw_text[446:567]",
     status: "flagged",
     quote:
       "Kiraya veren, kira bedelini herhangi bir gerekçe göstermeden istediği tarihte ve istediği oranda tek taraflı artırabilir.",
-    resolutionTitleEn: "Safer Counter-Proposal",
-    resolutionTitleTr: "Güvenli Karşı Öneri",
+    resolutionTitleEn: "Safer Counter-Proposal (TR Clause)",
+    resolutionTitleTr: "Güvenli Karşı Öneri (TR Madde)",
     resolution:
       "Kira bedeli artışı yılda bir kez, yasal TÜFE on iki aylık ortalamasını aşmamak kaydıyla ve en az 30 gün önceden yazılı bildirimle yapılabilir.",
-    footer: "Repo Corpus: kira_01 · Perspective: kiracı · Offset Grounded",
-  },
-  {
-    id: "kira01-m5",
-    file: "kira_01.pdf",
-    clause: "Madde 5 — Teminat / Depozito (doc_e6e48622169b90d119df:c0006)",
-    categoryId: "unconditional_forfeiture",
-    offset: "raw_text[738:877]",
-    status: "flagged",
-    quote:
-      "Kiracı sözleşme sonunda bütün yükümlülüklerini yerine getirmiş olsa bile verilen teminatın tamamı kiraya verene kalır; iade talep edilemez.",
-    resolutionTitleEn: "Safer Counter-Proposal",
-    resolutionTitleTr: "Güvenli Karşı Öneri",
-    resolution:
-      "Kiracının sözleşme kapsamındaki tüm borç ve teslim yükümlülüklerini eksiksiz yerine getirmesi halinde teminat bedeli tahliyeden itibaren 15 gün içinde iade edilir.",
-    footer: "Repo Corpus: kira_01 · Perspective: kiracı · Offset Grounded",
-  },
-  {
-    id: "kira01-m7",
-    file: "kira_01.pdf",
-    clause: "Madde 7 — Zarar Sorumluluğu (doc_e6e48622169b90d119df:c0008)",
-    categoryId: "unlimited_liability",
-    offset: "raw_text[1040:1161]",
-    status: "flagged",
-    quote:
-      "Kiracı, kendi kusuru bulunmasa bile binada ve çevrede oluşan her türlü zararı tutar sınırı olmaksızın ödemeyi kabul eder.",
-    resolutionTitleEn: "Safer Counter-Proposal",
-    resolutionTitleTr: "Güvenli Karşı Öneri",
-    resolution:
-      "Kiracı yalnızca kendi kusurundan kaynaklanan ve belgelenen doğrudan zararlardan sorumludur; sorumluluk tutarı yıllık kira bedeli ile sınırlıdır.",
-    footer: "Repo Corpus: kira_01 · Perspective: kiracı · Offset Grounded",
+    footer: "TR Benchmark Corpus: kira_01 · Party: kiracı · Offset Grounded",
   },
 ];
 
@@ -131,6 +175,15 @@ export function ExecutiveOverview({
   const t = getCopy(locale);
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [langFilter, setLangFilter] = useState<"all" | "en" | "tr">("all");
+
+  const enCount = referenceDocuments.filter((d) => d.language === "en").length;
+  const trCount = referenceDocuments.filter((d) => d.language !== "en").length;
+  const visibleDocuments = referenceDocuments.filter((doc) => {
+    if (langFilter === "en") return doc.language === "en";
+    if (langFilter === "tr") return doc.language !== "en";
+    return true;
+  });
 
   useEffect(() => {
     if (paused) return;
@@ -308,6 +361,14 @@ export function ExecutiveOverview({
                   <span className="truncate font-mono text-xs font-semibold text-[var(--text-primary)]">
                     {current.file}
                   </span>
+                  <span
+                    className={cn(
+                      "rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase",
+                      current.lang === "EN" ? "badge-brand" : "badge-neutral"
+                    )}
+                  >
+                    {current.lang}
+                  </span>
                   <span className="hidden sm:inline rounded-md badge-neutral px-2 py-0.5 font-mono text-[10.5px]">
                     {current.offset}
                   </span>
@@ -378,7 +439,11 @@ export function ExecutiveOverview({
                         isCleared ? "badge-critic" : "badge-risk"
                       )}
                     >
-                      {currentCategoryLabel}
+                      {isCleared
+                        ? locale === "en"
+                          ? "Critic Cleared"
+                          : "Eleştirmen Eledi"
+                        : currentCategoryLabel}
                     </span>
                   </div>
 
@@ -393,7 +458,12 @@ export function ExecutiveOverview({
                   </div>
 
                   {/* Counter-Proposal / Critic Verification */}
-                  <div className="rounded-2xl badge-safe p-4">
+                  <div
+                    className={cn(
+                      "rounded-2xl p-4",
+                      isCleared ? "badge-critic" : "badge-safe"
+                    )}
+                  >
                     <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
                       <span>
                         {locale === "en"
@@ -409,11 +479,29 @@ export function ExecutiveOverview({
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-1 text-[11.5px] text-[var(--text-muted)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11.5px] text-[var(--text-muted)]">
                     <span className="inline-flex items-center gap-1.5 font-medium">
                       <CheckCircle2 className="h-3.5 w-3.5 text-[var(--safe-solid)]" />
                       {current.footer}
                     </span>
+                    {(() => {
+                      const matchedDoc = referenceDocuments.find(
+                        (d) => d.dataset_id === current.datasetId
+                      );
+                      if (!matchedDoc) return null;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => onSelectMatter(matchedDoc)}
+                          className="inline-flex items-center gap-1 font-semibold text-[var(--brand)] hover:underline cursor-pointer"
+                        >
+                          <span>
+                            {locale === "en" ? "Audit live" : "Stüdyoda aç"}
+                          </span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      );
+                    })()}
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -469,80 +557,132 @@ export function ExecutiveOverview({
               {t.overview.portfolioSubtitle}
             </p>
           </div>
-          <ActionButton variant="secondary" onClick={onOpenIntake}>
-            <Upload className="h-4 w-4 text-[var(--brand)]" />
-            <span>{t.topbar.newContract}</span>
-          </ActionButton>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {enCount > 0 && (
+              <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1">
+                {(
+                  [
+                    {
+                      id: "all" as const,
+                      label: `All (${referenceDocuments.length})`,
+                    },
+                    { id: "en" as const, label: `English (${enCount})` },
+                    { id: "tr" as const, label: `Turkish (${trCount})` },
+                  ] as const
+                ).map((item) => {
+                  const active = langFilter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setLangFilter(item.id)}
+                      className={cn(
+                        "relative rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
+                        active
+                          ? "text-[var(--text-primary)]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      )}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="portfolioLangPill"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 rounded-lg bg-[var(--bg-surface)] shadow-[var(--shadow-xs)]"
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <ActionButton variant="secondary" onClick={onOpenIntake}>
+              <Upload className="h-4 w-4 text-[var(--brand)]" />
+              <span>{t.topbar.newContract}</span>
+            </ActionButton>
+          </div>
         </div>
 
-        <StaggerContainer
-          delay={0.04}
-          stagger={0.045}
-          className="grid grid-cols-1 gap-4 md:grid-cols-2"
-        >
-          {referenceDocuments.map((doc) => {
-            const meta = doc.dataset_id
-              ? DEMO_MATTER_LABELS[doc.dataset_id]
-              : undefined;
-            const clausesCount = doc.clauses.filter(
-              (c) => c.kind !== "preamble"
-            ).length;
-            const isActive = doc.document_id === activeDocumentId;
-            return (
-              <StaggerItem key={doc.document_id}>
-                <FreshCard
-                  hoverLift
-                  spotlight
-                  onClick={() => onSelectMatter(doc)}
-                  className={cn(
-                    "group p-5 h-full",
-                    isActive &&
-                      "ring-2 ring-[var(--brand)]/35 border-[var(--brand)]"
-                  )}
+        <motion.div layout className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <AnimatePresence mode="popLayout">
+            {visibleDocuments.map((doc) => {
+              const meta = doc.dataset_id
+                ? DEMO_MATTER_LABELS[doc.dataset_id]
+                : undefined;
+              const clausesCount = doc.clauses.filter(
+                (c) => c.kind !== "preamble"
+              ).length;
+              const isActive = doc.document_id === activeDocumentId;
+              return (
+                <motion.div
+                  layout
+                  key={doc.document_id}
+                  initial={{ opacity: 0, y: 10, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.24, ease: EASE_FRESH }}
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-4 min-w-0">
-                      {contractIcon(doc.contract_type)}
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                            {meta?.title_en || doc.source_name}
-                          </h3>
-                          <span className="rounded-md badge-neutral px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase">
-                            {doc.language}
-                          </span>
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-                          <span>{meta?.category_en || "Agreement"}</span>
-                          <span>•</span>
-                          <span>{clausesCount} clauses</span>
-                          <span>•</span>
-                          <span>
-                            {locale === "en" ? "Party" : "Taraf"}:{" "}
-                            {locale === "en"
-                              ? meta?.perspective_en || doc.perspective
-                              : doc.perspective}
-                          </span>
-                        </div>
-                        {meta?.highlight_note_en && (
-                          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full badge-critic px-2.5 py-0.5 text-[11px] font-semibold">
-                            <ShieldCheck className="h-3 w-3" />
-                            <span>{meta.highlight_note_en}</span>
+                  <FreshCard
+                    hoverLift
+                    spotlight
+                    onClick={() => onSelectMatter(doc)}
+                    className={cn(
+                      "group p-5 h-full",
+                      isActive &&
+                        "ring-2 ring-[var(--brand)]/35 border-[var(--brand)]"
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 min-w-0">
+                        {contractIcon(doc.contract_type)}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                              {meta?.title_en || doc.source_name}
+                            </h3>
+                            <span
+                              className={cn(
+                                "rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase",
+                                doc.language === "en"
+                                  ? "badge-brand"
+                                  : "badge-neutral"
+                              )}
+                            >
+                              {doc.language}
+                            </span>
                           </div>
-                        )}
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                            <span>{meta?.category_en || "Agreement"}</span>
+                            <span>•</span>
+                            <span>{clausesCount} clauses</span>
+                            <span>•</span>
+                            <span>
+                              {locale === "en" ? "Party" : "Taraf"}:{" "}
+                              {locale === "en"
+                                ? meta?.perspective_en || doc.perspective
+                                : doc.perspective}
+                            </span>
+                          </div>
+                          {meta?.highlight_note_en && (
+                            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full badge-critic px-2.5 py-0.5 text-[11px] font-semibold">
+                              <ShieldCheck className="h-3 w-3" />
+                              <span>{meta.highlight_note_en}</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
 
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-lg badge-brand px-3 py-1.5 text-xs font-semibold transition-all duration-200 group-hover:shadow-[var(--shadow-xs)]">
-                      {locale === "en" ? "Audit" : "Denetle"}
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </FreshCard>
-              </StaggerItem>
-            );
-          })}
-        </StaggerContainer>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg badge-brand px-3 py-1.5 text-xs font-semibold transition-all duration-200 group-hover:shadow-[var(--shadow-xs)]">
+                        {locale === "en" ? "Audit" : "Denetle"}
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                  </FreshCard>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
       </section>
 
       {/* Three-Tier Pipeline Showcase */}
