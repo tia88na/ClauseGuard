@@ -4,7 +4,7 @@ Enterprise contract risk auditing web application built with Next.js 16 (App Rou
 
 ## Features
 
-- **Executive Overview**: Portfolio showcase with a selectable **Enterprise SaaS Agreement (English Demo · saas_en_01)** alongside the canonical 6-contract Turkish corpus. The same English reference is available in the Audit Studio selector and upload sample picker; source text and metadata live in `data/reference_contracts/`. It is demo-only and does not change benchmark counts or scores.
+- **Executive Overview**: Portfolio showcase with a selectable **Enterprise SaaS Agreement (English Demo · saas_en_01)** alongside the canonical 6-contract Turkish corpus. The same English reference is available in the Audit Studio selector and upload sample picker; source text and metadata live in `data/demo_contracts/`. It is demo-only and does not change benchmark counts or scores.
 - **Contract Audit Studio**: Synchronized dual-pane source document reader with exact Python Unicode code-point highlighting (`raw_text[char_start:char_end]`), inline Redline Diff counter-proposals, counsel disposition tracking (`Accept` / `Escalate` / `Dismiss`), and JSON / Markdown Memo / Print PDF export.
 - **Pipeline Benchmark (A / B / C)**: Side-by-side comparison of Single Prompt (A), Chunked + Checklist (B), and Extractor + Critic (C) pipelines with latency, token footprint, cost per 1,000 agreements, and clause consensus matrix.
 - **Corpus, CUAD Explorer & Blind Human Review**: Live inspection of the 12-category risk taxonomy, 20-document CUAD SEC subset (`risk_label: null`), automated data verification ledger, and blind dual-reviewer adjudication console exporting `demo_risk_reviewed.jsonl`.

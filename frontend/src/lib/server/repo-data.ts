@@ -82,7 +82,7 @@ export function getDemoDocuments(): ProcessedDocument[] {
 export function getReferenceDocuments(): ProcessedDocument[] {
   return [
     ...getDemoDocuments(),
-    readJson<ProcessedDocument>("data/reference_contracts/saas_en_01.json"),
+    readJson<ProcessedDocument>("data/demo_contracts/saas_en_01.json"),
   ];
 }
 

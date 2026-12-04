@@ -13,7 +13,7 @@ def main():
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.platypus import Paragraph, SimpleDocTemplate
 
-    folder = ROOT / "data/reference_contracts"
+    folder = ROOT / "data/demo_contracts"
     document = process_document(folder / "saas_en_01.txt", language="en")
     document.update(dataset_id="saas_en_01", split="demo", contract_type="hizmet",
                     perspective="Customer", synthetic=True,

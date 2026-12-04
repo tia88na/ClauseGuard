@@ -10,14 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class EnglishReferenceTests(unittest.TestCase):
     def test_pdf_upload_copy_preserves_source_text(self):
-        folder = ROOT / "data/reference_contracts"
+        folder = ROOT / "data/demo_contracts"
         source = (folder / "saas_en_01.txt").read_text(encoding="utf-8")
         parsed = process_document(folder / "saas_en_01.pdf", language="en")
         self.assertEqual(parsed["normalized_text"], normalize_text(source))
         self.assertEqual(sum(c["kind"] == "clause" for c in parsed["clauses"]), 5)
 
     def test_reference_has_english_text_and_valid_evidence_offsets(self):
-        folder = ROOT / "data/reference_contracts"
+        folder = ROOT / "data/demo_contracts"
         stored = json.loads((folder / "saas_en_01.json").read_text(encoding="utf-8"))
         parsed = process_document(folder / "saas_en_01.txt", language="en")
         self.assertEqual(stored["document_id"], parsed["document_id"])
@@ -32,7 +32,7 @@ class EnglishReferenceTests(unittest.TestCase):
         self.assertNotIn("is_risky", json.dumps(stored))
 
     def test_reference_does_not_enter_original_corpus_or_gold_labels(self):
-        stored = json.loads((ROOT / "data/reference_contracts/saas_en_01.json").read_text(encoding="utf-8"))
+        stored = json.loads((ROOT / "data/demo_contracts/saas_en_01.json").read_text(encoding="utf-8"))
         manifest = json.loads((ROOT / "data/demo_manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["documents"], 6)
         self.assertNotIn(stored["dataset_id"], [x["dataset_id"] for x in manifest["catalog"]])
