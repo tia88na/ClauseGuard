@@ -61,6 +61,7 @@ export function ClauseFindingsPanel({
   onSelectClause,
 }: ClauseFindingsPanelProps) {
   const t = getCopy(locale);
+  const docIsTurkish = (document.language || "").toLowerCase().startsWith("tr");
   const methodRun = analysis.methods[activeMethod];
   const [filter, setFilter] = useState<"all" | "risky" | "safe" | "critic">(
     "all"
@@ -153,7 +154,18 @@ export function ClauseFindingsPanel({
         is_risky: f.is_risky,
         risk_categories: f.risk_categories,
         evidence_quote: f.evidence_quote,
+        explanation:
+          docIsTurkish
+            ? f.explanation_tr || f.explanation_en
+            : locale === "tr"
+              ? f.explanation_tr || f.explanation_en
+              : f.explanation_en || f.explanation_tr,
+        safer_alternative: docIsTurkish
+          ? f.safer_alternative_tr || f.safer_alternative_en
+          : f.safer_alternative_en || f.safer_alternative_tr,
+        explanation_tr: f.explanation_tr,
         explanation_en: f.explanation_en,
+        safer_alternative_tr: f.safer_alternative_tr,
         safer_alternative_en: f.safer_alternative_en,
         counsel_disposition: dispositions[f.clause_id] ?? "pending",
       })),
@@ -185,6 +197,14 @@ export function ClauseFindingsPanel({
     ];
     for (const f of methodRun.findings.filter((x) => x.is_risky)) {
       const h = headingMap.get(f.clause_id) || f.clause_id;
+      const expText = docIsTurkish
+        ? f.explanation_tr || f.explanation_en
+        : locale === "tr"
+          ? f.explanation_tr || f.explanation_en
+          : f.explanation_en || f.explanation_tr;
+      const saferText = docIsTurkish
+        ? f.safer_alternative_tr || f.safer_alternative_en
+        : f.safer_alternative_en || f.safer_alternative_tr;
       lines.push(`## ${h} (\`${f.clause_id}\`)`);
       lines.push(
         `**Taxonomy:** ${f.risk_categories
@@ -193,9 +213,9 @@ export function ClauseFindingsPanel({
       );
       lines.push(`> "${f.evidence_quote}"`);
       lines.push("");
-      lines.push(`**Risk Analysis:** ${f.explanation_en}`);
+      lines.push(`**Risk Analysis:** ${expText}`);
       lines.push("");
-      lines.push(`**Counter-Proposal:** ${f.safer_alternative_en}`);
+      lines.push(`**Counter-Proposal:** ${saferText}`);
       lines.push("");
     }
     const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
@@ -308,35 +328,35 @@ export function ClauseFindingsPanel({
         </div>
 
         <div className="sm:col-span-8 space-y-2.5">
-          <div className="grid grid-cols-4 gap-2">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 min-w-0">
               <div className="text-[10.5px] font-medium text-[var(--text-muted)]">
                 Flagged
               </div>
-              <div className="mt-0.5 font-mono text-base font-bold text-[var(--risk-solid)]">
+              <div className="mt-0.5 font-mono text-sm xl:text-[15px] font-bold text-[var(--risk-solid)] truncate">
                 <AnimatedNumber value={methodRun.risky_count} />
                 <span className="text-xs font-normal text-[var(--text-muted)]">
                   /{methodRun.findings.length}
                 </span>
               </div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 min-w-0">
               <div className="text-[10.5px] font-medium text-[var(--text-muted)]">
                 Grounded
               </div>
-              <div className="mt-0.5 font-mono text-base font-bold text-[var(--safe-solid)]">
+              <div className="mt-0.5 font-mono text-sm xl:text-[15px] font-bold text-[var(--safe-solid)] truncate">
                 <AnimatedNumber
                   value={methodRun.evidence_verification_rate}
                   suffix="%"
                 />
               </div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 min-w-0">
               <div className="flex items-center gap-1 text-[10.5px] font-medium text-[var(--text-muted)]">
-                <Clock className="h-3 w-3" />
+                <Clock className="h-3 w-3 shrink-0" />
                 Latency
               </div>
-              <div className="mt-0.5 font-mono text-base font-bold text-[var(--text-primary)]">
+              <div className="mt-0.5 font-mono text-sm xl:text-[15px] font-bold text-[var(--text-primary)] truncate">
                 <AnimatedNumber
                   value={methodRun.latency_ms / 1000}
                   decimals={2}
@@ -344,12 +364,12 @@ export function ClauseFindingsPanel({
                 />
               </div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 min-w-0">
               <div className="flex items-center gap-1 text-[10.5px] font-medium text-[var(--text-muted)]">
-                <Coins className="h-3 w-3" />
+                <Coins className="h-3 w-3 shrink-0" />
                 Cost
               </div>
-              <div className="mt-0.5 font-mono text-base font-bold text-[var(--brand)]">
+              <div className="mt-0.5 font-mono text-[13px] xl:text-sm font-bold text-[var(--brand)] truncate">
                 <AnimatedNumber
                   value={methodRun.estimated_cost_usd}
                   decimals={5}
@@ -447,6 +467,7 @@ export function ClauseFindingsPanel({
               key={`${activeMethod}-${finding.clause_id}`}
               index={idx}
               locale={locale}
+              docIsTurkish={docIsTurkish}
               finding={finding}
               title={headingMap.get(finding.clause_id) || finding.clause_id}
               selected={selectedClauseId === finding.clause_id}
@@ -487,6 +508,7 @@ export function ClauseFindingsPanel({
 interface ClauseAuditCardProps {
   index: number;
   locale: Locale;
+  docIsTurkish: boolean;
   finding: ClauseRiskFinding;
   title: string;
   selected: boolean;
@@ -504,6 +526,7 @@ interface ClauseAuditCardProps {
 function ClauseAuditCard({
   index,
   locale,
+  docIsTurkish,
   finding,
   title,
   selected,
@@ -518,14 +541,22 @@ function ClauseAuditCard({
   onDisposition,
 }: ClauseAuditCardProps) {
   const t = getCopy(locale);
-  const explanation =
-    locale === "en" ? finding.explanation_en : finding.explanation_tr;
-  const safer =
-    locale === "en"
-      ? finding.safer_alternative_en
-      : finding.safer_alternative_tr;
-  const criticNote =
-    locale === "en" ? finding.critic_note_en : finding.critic_note_tr;
+  // Match clause-level findings & redline counter-proposals to the contract's own
+  // language when the source agreement is Turkish (matching live FastAPI `src/api.py`
+  // and keeping word-level Redline Diff in the same language as the original quote).
+  const explanation = docIsTurkish
+    ? finding.explanation_tr || finding.explanation_en
+    : locale === "tr"
+      ? finding.explanation_tr || finding.explanation_en
+      : finding.explanation_en || finding.explanation_tr;
+  const safer = docIsTurkish
+    ? finding.safer_alternative_tr || finding.safer_alternative_en
+    : finding.safer_alternative_en || finding.safer_alternative_tr;
+  const criticNote = docIsTurkish
+    ? finding.critic_note_tr || finding.critic_note_en
+    : locale === "tr"
+      ? finding.critic_note_tr || finding.critic_note_en
+      : finding.critic_note_en || finding.critic_note_tr;
 
   const isCriticCleared = finding.critic_status === "rejected_false_positive";
 

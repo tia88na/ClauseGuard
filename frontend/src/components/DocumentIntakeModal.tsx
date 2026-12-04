@@ -74,7 +74,7 @@ export function DocumentIntakeModal({
     try {
       const form = new FormData();
       form.append("file", file);
-      form.append("language", locale);
+      form.append("language", "auto");
       const res = await fetch("/api/process", { method: "POST", body: form });
       const data = (await res.json()) as {
         document?: ProcessedDocument;
@@ -103,7 +103,7 @@ export function DocumentIntakeModal({
         body: JSON.stringify({
           text: pastedText,
           source_name: fileName || "custom_agreement.txt",
-          language: locale,
+          language: "auto",
         }),
       });
       const data = (await res.json()) as {

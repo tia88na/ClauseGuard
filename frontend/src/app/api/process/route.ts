@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
       const file = formData.get("file");
-      const language = String(formData.get("language") ?? "en");
+      const language = String(formData.get("language") ?? "auto");
 
       if (!file || !(file instanceof File)) {
         return NextResponse.json(
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
 
     const doc = processTextTS(body.text, {
       sourceName: body.source_name || "pasted_agreement.txt",
-      language: body.language || "en",
+      language: body.language || "auto",
       maxChars: body.max_chars || 2000,
     });
 

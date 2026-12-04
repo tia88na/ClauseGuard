@@ -29,6 +29,36 @@ export function normalizeText(text: string): string {
     .trim();
 }
 
+/**
+ * Deterministically detects whether extracted contract text is Turkish or English
+ * so Turkish contracts uploaded/pasted in EN UI mode still receive Turkish clause analysis
+ * and Turkish safer counter-proposals.
+ */
+export function detectContractLanguage(
+  rawText: string,
+  fallback: string = "tr"
+): "tr" | "en" {
+  const sample = rawText.slice(0, 6000);
+  const trDiacritics = (sample.match(/[ğĞşŞıİçÇöÖüÜ]/g) || []).length;
+  const trKeywords = (
+    sample.match(
+      /\b(madde|sözleşme|sozlesme|kiracı|kiraya|taraflar|yükümlülük|fesih|teminat|sorumluluk|gizlilik|tazminat|ödeme|bedel)\b/gi
+    ) || []
+  ).length;
+  const enKeywords = (
+    sample.match(
+      /\b(article|section|agreement|whereas|party|parties|liability|termination|confidential|indemnify|shall|hereby|vendor|customer)\b/gi
+    ) || []
+  ).length;
+
+  const trScore = trDiacritics * 1.5 + trKeywords * 3;
+  const enScore = enKeywords * 2.5;
+
+  if (trScore >= 6 && trScore >= enScore) return "tr";
+  if (enScore >= 6 && enScore > trScore) return "en";
+  return fallback.toLowerCase().startsWith("en") ? "en" : "tr";
+}
+
 function sha256(text: string): string {
   return crypto.createHash("sha256").update(text, "utf-8").digest("hex");
 }
@@ -120,7 +150,11 @@ export function processTextTS(
   }
 ): ProcessedDocument {
   const sourceName = options?.sourceName ?? "inline.txt";
-  const language = options?.language ?? "tr";
+  const requestedLang = options?.language;
+  const language = detectContractLanguage(
+    rawText,
+    !requestedLang || requestedLang === "auto" ? "tr" : requestedLang
+  );
   const maxChars = options?.maxChars ?? 2000;
 
   if (maxChars < 100) {
@@ -460,9 +494,16 @@ export async function processUploadedBuffer(
   );
   fs.writeFileSync(tmpPath, buffer);
   try {
-    const pyRes = await tryPythonProcessFile(tmpPath, language);
+    const pyRes = await tryPythonProcessFile(
+      tmpPath,
+      language === "auto" ? "tr" : language
+    );
     if (pyRes.ok) {
-      return { ...pyRes.doc, source_name: fileName };
+      const detectedLang = detectContractLanguage(
+        pyRes.doc.raw_text || "",
+        language === "auto" ? "tr" : language
+      );
+      return { ...pyRes.doc, source_name: fileName, language: detectedLang };
     }
     if (pyRes.userError) {
       throw new ExtractionError(pyRes.userError);
