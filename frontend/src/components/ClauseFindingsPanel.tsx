@@ -155,11 +155,9 @@ export function ClauseFindingsPanel({
         risk_categories: f.risk_categories,
         evidence_quote: f.evidence_quote,
         explanation:
-          docIsTurkish
-            ? f.explanation_tr || f.explanation_en
-            : locale === "tr"
-              ? f.explanation_tr || f.explanation_en
-              : f.explanation_en || f.explanation_tr,
+          locale === "en"
+            ? f.explanation_en || f.explanation_tr
+            : f.explanation_tr || f.explanation_en,
         safer_alternative: docIsTurkish
           ? f.safer_alternative_tr || f.safer_alternative_en
           : f.safer_alternative_en || f.safer_alternative_tr,
@@ -197,11 +195,10 @@ export function ClauseFindingsPanel({
     ];
     for (const f of methodRun.findings.filter((x) => x.is_risky)) {
       const h = headingMap.get(f.clause_id) || f.clause_id;
-      const expText = docIsTurkish
-        ? f.explanation_tr || f.explanation_en
-        : locale === "tr"
-          ? f.explanation_tr || f.explanation_en
-          : f.explanation_en || f.explanation_tr;
+      const expText =
+        locale === "en"
+          ? f.explanation_en || f.explanation_tr
+          : f.explanation_tr || f.explanation_en;
       const saferText = docIsTurkish
         ? f.safer_alternative_tr || f.safer_alternative_en
         : f.safer_alternative_en || f.safer_alternative_tr;
@@ -541,22 +538,20 @@ function ClauseAuditCard({
   onDisposition,
 }: ClauseAuditCardProps) {
   const t = getCopy(locale);
-  // Match clause-level findings & redline counter-proposals to the contract's own
-  // language when the source agreement is Turkish (matching live FastAPI `src/api.py`
-  // and keeping word-level Redline Diff in the same language as the original quote).
-  const explanation = docIsTurkish
-    ? finding.explanation_tr || finding.explanation_en
-    : locale === "tr"
-      ? finding.explanation_tr || finding.explanation_en
-      : finding.explanation_en || finding.explanation_tr;
+  // App UI, explanations, and Critic logs follow the active UI locale (default EN),
+  // while the editable Counter-Proposal Redline clause always matches the source
+  // contract's own language (TR for Turkish agreements, EN for English agreements).
+  const explanation =
+    locale === "en"
+      ? finding.explanation_en || finding.explanation_tr
+      : finding.explanation_tr || finding.explanation_en;
   const safer = docIsTurkish
     ? finding.safer_alternative_tr || finding.safer_alternative_en
     : finding.safer_alternative_en || finding.safer_alternative_tr;
-  const criticNote = docIsTurkish
-    ? finding.critic_note_tr || finding.critic_note_en
-    : locale === "tr"
-      ? finding.critic_note_tr || finding.critic_note_en
-      : finding.critic_note_en || finding.critic_note_tr;
+  const criticNote =
+    locale === "en"
+      ? finding.critic_note_en || finding.critic_note_tr
+      : finding.critic_note_tr || finding.critic_note_en;
 
   const isCriticCleared = finding.critic_status === "rejected_false_positive";
 
@@ -709,9 +704,14 @@ function ClauseAuditCard({
           onClick={(e) => e.stopPropagation()}
         >
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[var(--safe-ink)]">
-              {t.studio.counterProposal}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-[var(--safe-ink)]">
+                {t.studio.counterProposal}
+              </span>
+              <span className="rounded-md bg-[var(--bg-surface)] border border-[var(--safe-border)] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[var(--safe-ink)]">
+                {docIsTurkish ? "TR Clause" : "EN Clause"}
+              </span>
+            </div>
             <div className="flex items-center gap-1.5">
               <div className="inline-flex rounded-lg border border-[var(--safe-border)] bg-[var(--bg-surface)] p-0.5 text-[10.5px]">
                 {(

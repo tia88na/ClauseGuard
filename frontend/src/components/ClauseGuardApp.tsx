@@ -257,9 +257,29 @@ export function ClauseGuardApp({ initial }: { initial: InitialAppData }) {
 
   const handleDocumentProcessed = useCallback(
     (doc: ProcessedDocument) => {
+      const trToEn: Record<string, string> = {
+        kiracı: "Tenant",
+        müşteri: "Client",
+        "bilgiyi alan": "Receiving Party",
+        "hizmet sağlayıcı": "Service Provider",
+      };
+      const enToTr: Record<string, string> = {
+        tenant: "kiracı",
+        client: "müşteri",
+        "receiving party": "bilgiyi alan",
+        "service provider": "hizmet sağlayıcı",
+      };
+      const lower = perspective.trim().toLowerCase();
+      const nextParty =
+        doc.language === "en"
+          ? trToEn[lower] ?? perspective
+          : doc.language === "tr"
+            ? enToTr[lower] ?? perspective
+            : perspective;
       setActiveDocument(doc);
+      setPerspective(nextParty);
       setActiveView("studio");
-      void runAnalysis(doc, perspective);
+      void runAnalysis(doc, nextParty);
     },
     [perspective, runAnalysis]
   );
